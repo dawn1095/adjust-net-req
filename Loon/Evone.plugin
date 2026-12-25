@@ -1,0 +1,44 @@
+#!name = e充电+云快充+小桔充电
+#!desc = e充电+云快充+小桔充电广告净化
+#!author = ChangXaoqiang
+#!tag=Dawn1095,NoAds
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2e/04/41/2e044175-227b-dec3-a4d5-8dc18d5829bd/AppIcon-0-0-1x_U007emarketing-0-6-0-0-85-220.png/460x0w.webp
+#!date = 2026-12-14
+#!loon_version = 3.5.1(978)
+
+[Rule]
+DOMAIN, cdn-evone.oss-cn-beijing.aliyuncs.com, reject-200
+
+[Rewrite]
+request if ${url} ~= /^https:\/\/adash-evone\.echargenet\.com\//i then reject
+request if ${url} ~= /^https:\/\/errlog\.umeng\.com\//i then reject
+request if ${url} ~= /^http?:\/\/cdn-evone\.oss-cn-beijing\.aliyuncs\.com\/cms_img\//i then reject
+request if ${url} ~= /^https:\/\/cdn-evone\.oss-cn-beijing\.aliyuncs\.com\/cms_img\/171487559706.png/i then reject
+request if ${url} ~= /^https:\/\/cdn-evone\.oss-cn-beijing\.aliyuncs\.com\/cms_img\/1702692367539.jpeg/i then reject
+request if ${url} ~= /^https:\/\/yxyylog\.echargenet\.com\//i then reject
+request if ${url} ~= /^http:\/\/cdn-evone-oss\.echargenet\.com\/evone-materialpic\//i then reject
+request if ${url} ~= /^https:\/\/cdn-evone-oss\.echargenet\.com\/sgcc\//i then reject
+request if ${url} ~= /^https:\/\/cdn-evone-oss\.echargenet\.com\/templateH5\//i then reject
+request if ${url} ~= /^https:\/\/cdn-evone-oss\.echargenet\.com\/yingxiao\/visualizationH5\//i then reject
+request if ${url} ~= /^https:\/\/api-evone\.echargenet\.com\/gw\/evone\.appsns\.open\.merchant\.merchant\.list\//i then reject
+request if ${url} ~= /^https:\/\/api-evone\.echargenet\.com\/gw\/evone\.appsns\.open\.merchant\.news\.pagelistapp\//i then reject
+request if ${url} ~= /^https:\/\/api-evone\.echargenet\.com\/gw\/evone\.echargeapi\.open\.ad\.getadmaterials\//i then reject
+request if ${url} ~= /^https:\/\/api-evone\.echargenet\.com\/gw\/evone\.h5gateway\.activity\.command\.queryallrule\//i then reject
+request if ${url} ~= /^https:\/\/api-evone\.echargenet\.com\/gw\/evone\.h5gateway\.internal\.registeractivity\.querybyareaid\//i then reject
+request if ${url} ~= /^https:\/\/www\.umeng\.com\//i then reject
+request if ${url} ~= /^https?:\/\/cdn-evone-ceph\.echargenet\.com\/gw-emas-cdn\/63c4e3b558bb610008969f89/i then reject(200)
+request if ${url} ~= /^https?:\/\/cdn-evone-ceph\.echargenet\.com\/gw-emas-cdn/i then reject(200)
+
+# 云快充 YKC小程序 - 去除页面内广告推广
+request if ${url} ~= /^https:\/\/gw3\.ykccn\.com\/api\/omp\/mt\/enterpriseWeChatConfig\/app\/queryCityConfig/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/gw3\.ykccn\.com\/api\/omp\/mt\/appAdvertising\/queryAdvertisingByParams/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/gw3\.ykccn\.com\/api\/omp\/mt\/charge\/activity\/package\/newest/i then reject_dict(200)
+
+# 小桔充电 小程序 - 去除页面内广告推广
+request if ${url} ~= /^https:\/\/energy\.xiaojukeji\.com\/mission\/api\/page\/activityInfo/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/energy\.xiaojukeji\.com\/mission\/api\/page\/getPageDetail/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/energy\.xiaojukeji\.com\/energy\/hummer\/api\/resource\/display/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/energy\.xiaojukeji\.com\/am\/marketing\/api\/member\/facade\/charge\/personal\/center/i then reject_dict(200)
+
+[MitM]
+hostname = cdn-evone-ceph.echargenet.com, cdn-evone.oss-cn-beijing.aliyuncs.com, cdn-evone-oss.echargenet.com, api-evone.echargenet.com, adash-evone.echargenet.com, yxyylog.echargenet.com, api-evone.echargenet.com, errlog.umeng.com, terms.alicdn.com, www.umeng.com, gw3.ykccn.com, energy.xiaojukeji.com

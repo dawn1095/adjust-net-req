@@ -1,0 +1,24 @@
+name: '❏ 公测监控'
+desc: '监控TF公测坑位后自动加入。源：Surge/AutoJoinTF.sgmodule'
+
+http:
+  mitm:
+    - 'testflight.apple.com'
+  script:
+    - match: '^https:\/\/testflight\.apple\.com\/v3\/accounts/.*\/apps$'
+      name: '信息获取'
+      type: request
+
+cron:
+  script:
+    - name: '自动加入公测'
+      cron: '* * * * *'
+      timeout: 180
+
+script-providers:
+  '信息获取':
+    url: 'https://raw.githubusercontent.com/DecoAri/JavaScript/main/Surge/TF_keys.js'
+    interval: 86400
+  '自动加入公测':
+    url: 'https://raw.githubusercontent.com/githubdulong/Script/master/Auto_join_TF.js'
+    interval: 86400

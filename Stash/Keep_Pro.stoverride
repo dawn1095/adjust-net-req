@@ -1,0 +1,27 @@
+name: 'Keep 课程解锁'
+desc: 'Keep 课程预览、直播课、会员付费课跟练、会员训练计划。源：Loon/Keep_Pro.plugin'
+icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b9/9d/f5/b99df5d1-2660-4518-2d0d-0bc7f49ca5f7/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/400x400ia-75.webp'
+author: 'WeiGiegie'
+category: 'Dawn1095'
+homepage: 'https://t.me/GieGie777'
+
+http:
+  mitm:
+    - 'api.gotokeep.com'
+    - 'kit.gotokeep.com'
+    - '*.gotokeep.*'
+    - '120.53.74.*'
+    - '162.14.5.*'
+    - '42.187.199.*'
+    - '101.42.124.*'
+  script:
+    - match: '^https?:\/\/(api|kit)\.gotokeep\.com\/(nuocha|gerudo|athena|nuocha\/plans|suit\/v5\/smart|kprime\/v4\/suit\/sales)\/'
+      name: 'Keep课程解锁'
+      type: response
+      require-body: true
+      timeout: 10
+
+script-providers:
+  'Keep课程解锁':
+    url: 'https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Keep.js'
+    interval: 86400

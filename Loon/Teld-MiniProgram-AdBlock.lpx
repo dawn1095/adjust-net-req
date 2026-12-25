@@ -1,0 +1,93 @@
+#!name = 特来电小程序去广告
+#!desc = 针对特来电微信小程序：清空广告位（首页弹窗/横幅/周边餐饮推荐），关掉配置里的开屏广告、充电页广告位、半屏广告(美团/淘宝客)、评价有奖与广告 SDK 开关，屏蔽订单页「服务费砍价」「抽奖」入口和红包浮标。基于 Loon 抓包实测。
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/28/ec/90/28ec902e-a46d-42fa-3a2c-3fd14085ece4/Placeholder.mill/400x400Icon.ApSiOS01-75.webp
+#!author = Minis
+#!date = 2026-12-25
+#!tag = 去广告
+#!type = normal
+#!loon_version = 3.5.1(978)
+
+[Rule]
+# 小程序统计/广告 SDK（shujupie 是统计上报，不是广告，不想要可删掉这一行）
+DOMAIN-SUFFIX,shujupie.com,REJECT
+DOMAIN,gdt.qq.com,REJECT
+DOMAIN,e.qq.com,REJECT
+DOMAIN-SUFFIX,ugdtimg.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN,open.e.kuaishou.com,REJECT
+DOMAIN-SUFFIX,tanx.com,REJECT
+DOMAIN-SUFFIX,jihuoniao.com,REJECT
+
+[Rewrite]
+# ===== 1. 广告位接口：直接返回空数据 =====
+# 首页/弹窗广告列表
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=CMS-GetMpAdList(&|$)/ then response.body.mock("json", `{"data":[],"errcode":"","errmsg":"","state":"1","errstack":null}`, 200)
+
+# 站点周边餐饮推荐（抓包里 17KB、50 条周边餐馆）
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=CMS-GetStationPeripheralAds(&|$)/ then response.body.mock("json", `{"data":[],"errcode":"","errmsg":"","state":"1","errstack":null}`, 200)
+
+# 首页 Banner 广告位
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=CMS-GetMPBannerByType-V0500(&|$)/ then response.body.mock("json", `{}`, 200)
+
+# 任务中心轮播广告位
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=ATMS-MissioncenterSlideshow(&|$)/ then response.body.mock("json", `{}`, 200)
+
+# 前端埋点上报
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=OMP-Monitor-FrontendSend(&|$)/ then response.body.mock("json", `{}`, 200)
+
+# 订单详情页「本单服务费可砍价 / 发起砍价」
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=ProSrv-GetBargainPreview(&|$)/ then response.body.mock("json", `{"state":"1","errcode":null,"errmsg":null,"data":{"MaxBargainAmount":0,"CurrentBargainAmount":0,"BargainEndTime":null,"CanStartBargain":false,"NotStartReason":null,"TaskStatus":0}}`, 200)
+
+# 订单详情页「抽奖」入口：ProSrv-CheckLotteryChances 返回 true 时页面展示抽奖挂件（2026-12-25 抓包 data:true）
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=ProSrv-CheckLotteryChances(&|$)/ then response.body.mock("json", `{"state":1,"errcode":null,"errmsg":null,"data":false}`, 200)
+
+# 订单页红包弹窗图片（readEnvelopesInfo.AlertPic）+ 评价有奖列表(commentReward) + 抽奖机会(lotteryChance)；响应是普通 JSON，直接改字段
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=AAPI-V0700-OrderExtendInfo(&|$)/ then response.body.replace(/"AlertPic":"[^"]*"/, "\"AlertPic\":\"\"") | response.body.replace(/("commentReward":\s*)\[[^\]]*\]/, "$1[]") | response.body.replace(/("lotteryChance":\s*)[^,}\s]+/, "$1null")
+
+# ===== 1.5 首页顶部 5 个图标（金刚区）由 AAPI-V0700-GetAppFunctionaInfo 下发 =====
+# 实测结论：functions:[] -> 图标消失、但会留一块空白（小程序布局写死高度，代理层去不掉）；
+#           values:[] -> 小程序用内置默认图标兜底，图标又回来；reject(状态码) 同样会走兜底。
+# 所以这里只清空 functions 数组（图标没了、留白），这是代理层能做到的上限。
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=AAPI-V0700-GetAppFunctionaInfo(&|$)/ then response.body.replace(/("functions":\s*)\[[^\]]*\]/, "$1[]")
+
+# ===== 1.5b 「我的」页的推广卡片：邀好友赚红包 =====
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=CMS-GetMergePromoEntry(&|$)/ then response.body.mock("json", `{"data":[],"errcode":"","errmsg":"","state":"1","errstack":null}`, 200)
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=ProSrv-GetInviteNewActivityInfo(&|$)/ then response.body.mock("json", `{"state":1,"errcode":null,"errmsg":null,"data":null}`, 200)
+
+# ===== 1.6 「我的」页停留几秒后弹出的「加入特来电官方福利群 / 免单券周周抽」全屏弹窗 =====
+# 来源：AAPI-V0700-GetSocialGroupQRCodeList 返回了企业微信群链接，页面据此弹「加入福利群」弹窗；返回空列表即可
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=AAPI-V0700-GetSocialGroupQRCodeList(&|$)/ then response.body.mock("json", `{"data":[],"errcode":"","errmsg":"","state":"1","errstack":null}`, 200)
+
+# ===== 2. 配置开关：CMS-GetConfigRelease 里 ConfigContent 是转义后的 JSON 字符串 =====
+# 替换串里不放反斜杠：用 $1$3 复用原文里已转义的引号，值置空字符串（等于关）
+# 开屏广告
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=CMS-GetConfigRelease/ then response.body.replace(/(\\"splashADSwitchV2\\": \\")1(\\")/, "$1$2") | response.body.replace(/(\\"splashADSwitch\\": \\")1(\\")/, "$1$2")
+
+# 半屏广告（美团联盟 / 淘宝客）概率置空 + 跳转列表清空
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=CMS-GetConfigRelease/ then response.body.replace(/(\\"haldAdProbablity\\": \\")1(\\")/, "$1$2") | response.body.replace(/(\\"halfAdProbablity\\": \\")1(\\")/, "$1$2") | response.body.replace(/(\\"chargingHalfAdProbablity\\": \\")1(\\")/, "$1$2") | response.body.replace(/(\\"halfPathAppids\\": )\[[^\]]*\]/, "$1[]")
+
+# 充电页广告位（福利中心横幅 / 生态小程序）
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=CMS-GetConfigRelease/ then response.body.replace(/(\\"chargingAD\\": )\[[^\]]*\]/, "$1[]") | response.body.replace(/(\\"chargad_ecology_wx\\": )\[[^\]]*\]/, "$1[]")
+
+# 充值页广告文案
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=CMS-GetConfigRelease/ then response.body.replace(/(\\"rechargeAd\\": )\{[^{}]*(?:\$\{[^}]*\}[^{}]*)*\}/, "$1{}")
+
+# 订单页「评价有奖」活动(activityMoney=5)与广告 SDK 开关、车型易弹窗、电池守护商品图
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=CMS-GetConfigRelease/ then response.body.replace(/(\\"newCommentActivity\\": \\")1(\\")/, "$1$2") | response.body.replace(/(\\"activityMoney\\": \\")5(\\")/, "$1$2") | response.body.replace(/(\\"ADSDKSwitch\\": \\")1(\\")/, "$1$2") | response.body.replace(/(\\"ADSDKSwitchType\\": \\")1(\\")/, "$1$2") | response.body.replace(/(\\"chexingyipopup\\": \\")1(\\")/, "$1$2") | response.body.replace(/(\\"batteryCareProductImg\\": \\")[^"\\]*/, "$1")
+
+# 首页/我的 推广入口图标（黑钻会员/打卡领好礼/特惠点餐/电池卫士/金豆商城）——只保留找桩等基础功能
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=CMS-GetConfigRelease/ then response.body.replace(/(\\"defaultFunc680\\": \\")[^"\\]*/, "$1stationSearch,myCollect,recentCharge,myOrder,cardCoupon")
+
+# 订单页/首页的「特惠点餐」浮窗：TeldAppSwitches 里 disableDeluFloatingWidget 是 "0"（没关），改成 "1"
+# 用同一段里 baiRongOnlineV2 的 "1" 做替换素材，避免在替换串里写数字（$1$3$2$3$4）
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=CMS-GetConfigRelease/ then response.body.replace(/(\\"disableDeluFloatingWidget\\": \\")0(\\"[\s\S]*?\\"baiRongOnlineV2\\": \\")(1)(\\")/, "$1$3$2$3$4") | response.body.replace(/(\\"deluEntryLottieUrl\\": \\")[^"\\]*/, "$1")
+
+# 兜底：直接拦掉「特惠点餐」浮窗的 Lottie 动画资源
+request if ${url} ~= /^https:\/\/resource\.teld\.cn\/telddoc\/107\/delu\.json/ then reject(404)
+
+# ===== 3. 淘宝客落地页里的阿里妈妈埋点脚本 =====
+request if ${url} ~= /^https:\/\/d\.alicdn\.com\/alilog\// then reject(404)
+
+[MitM]
+hostname = sg.teld.cn, sgi.teld.cn, d.alicdn.com

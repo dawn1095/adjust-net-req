@@ -1,0 +1,21 @@
+name: 'Pillow 2099'
+desc: 'Pillow 会员解锁，需常开脚本。。源：Loon/Pillow2099.plugin'
+icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/49/8d/f3/498df3d5-f4c5-38fa-964f-e1134c9cc2df/AppIcon-v5-0-0-1x_U007epad-0-0-0-1-0-0-P3-85-220.png/460x0w.webp'
+category: '解锁会员'
+date: '2025-05-09 22:44'
+
+http:
+  mitm:
+    - 'api.rc-backup.com'
+    - 'revenuecat.com'
+    - 'api.revenuecat.com'
+  script:
+    - match: '^https:\/\/(api\.rc-backup\.com|api\.revenuecat\.com)\/v1\/(receipts|subscribers)'
+      name: 'revcat2099'
+      type: response
+      timeout: 60
+
+script-providers:
+  'revcat2099':
+    url: 'https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Revcat2099.js'
+    interval: 86400

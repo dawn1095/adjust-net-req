@@ -1,0 +1,14 @@
+#!name = 支付宝 去广告
+#!desc = 拦截支付宝 mPaaS CDP/UCDP 广告 RPC（需开启 MITM 并信任证书；脚本 Alipay-adblock.js 与本插件配套，放入 Loon 脚本目录或改为 HTTPS URL）
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/c7/bc/b5/c7bcb5d0-7aaf-561c-c699-274c3c519ee4/Placeholder.mill/400x400Icon.ApSiOS01-75.webp
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-22
+#!tag = 去广告
+#!type = normal
+
+[Script]
+request if ${url} ~= /^https?:\/\/(mobilegw(-sibling)?|mgw|aliusergw|mobilegwspdy)\.alipay\.com(:[0-9]+)?\/mgw\.htm/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Alipay-adblock.js") with requires_body=true, timeout=10, tag="支付宝 CDP 广告拦截"
+
+[MitM]
+hostname = mobilegw.alipay.com, mobilegw-sibling.alipay.com, mgw.alipay.com, aliusergw.alipay.com, mobilegwspdy.alipay.com

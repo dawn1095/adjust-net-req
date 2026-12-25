@@ -1,0 +1,151 @@
+name: '菜鸟裹裹广告屏蔽'
+desc: '全面屏蔽菜鸟裹裹App内各类广告，包括首页好物推荐、商品推广、底部标签页、快递详情页、问卷调查、主页图标、消息中心、发现页数字角标、裹裹券等广告内容，提升使用体验。。源：Loon/CaiNiao_NoAds.plugin、Surge/CaiNiaoGuoguo.sgmodule、Surge/Cainiao.sgmodule'
+icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f2/2d/d9/f22dd9de-211d-34ae-60da-4af14105f7ad/AppIcon-0-1x_U007epad-0-1-0-85-220-0.png/492x0w.webp'
+author: 'Dawn1095'
+category: '广告净化'
+date: '2025-6-27'
+homepage: 'https://github.com/luestr/ProxyResource/blob/main/README.md'
+openUrl: 'https://apps.apple.com/app/id951610982'
+
+rules:
+  - 'AND,((USER-AGENT,Cainiao4iPhone*),(DOMAIN,amdc.m.taobao.com,extended-matching)),REJECT'
+  - 'AND,((URL-REGEX,"^http:\/\/.+\/amdc\/mobileDispatch",extended-matching),(USER-AGENT,"Cainiao4iPhone*")),REJECT'
+  - 'DOMAIN,adsmind.ugdtimg.com,REJECT'
+  - 'DOMAIN,amdc.m.youku.com,REJECT'
+  - 'DOMAIN,apiv4-iyes.youku.com,REJECT'
+  - 'DOMAIN,httpdns.alicdn.com,REJECT'
+  - 'DOMAIN,huichuan-mc.sm.cn,REJECT'
+  - 'DOMAIN,huichuan.sm.cn,REJECT'
+  - 'DOMAIN,iyes.youku.com,REJECT'
+  - 'DOMAIN,mc.atm.youku.com,REJECT'
+  - 'DOMAIN,vali-g1.cp31.ott.cibntv.net,REJECT'
+  - 'DOMAIN,vali-ugc.cp31.ott.cibntv.net,REJECT'
+  - 'DOMAIN,yk-ssp.ad.youku.com,REJECT'
+  - 'DOMAIN,ykad-data.youku.com,REJECT'
+
+http:
+  mitm:
+    - 'cn-acs.m.cainiao.com'
+    - 'amdc.m.taobao.com'
+    - 'netflow-mtop.cainiao.com'
+    - 'nbcps-mtop.cainiao.com'
+    - 'e2e-mtop.cainiao.com'
+    - 'longquan-mtop.cainiao.com'
+    - 'guide-acs.m.taobao.com'
+
+  url-rewrite:
+    # 首页 - 广告关键词获取
+    - '^https?:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.adkeyword\.get\.cn - reject-dict'
+    # 首页 - 社区站点查询
+    - '^https?:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.cncommunity\.my\.station\.query\.cn - reject-dict'
+    # 首页 - 网络流量广告批量展示
+    - '^https?:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.(batch\.show\.v2|index)\.cn - reject-dict'
+    # 首页 - 小程序推荐CPC
+    - '^https?:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbopen\.miniapp\.recommend\.cpc\.cn - reject-dict'
+    # 首页 - 问卷调查服务
+    - '^https?:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbmensa\.research\.researchservice\.(acquire|event|close)\.cn - reject-dict'
+    # 首页 - 主页合并和标签栏营销
+    - '^https?:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbpresentation\.(homepage\.merge|tabbar\.marketing)\.get\.cn - reject-dict'
+    # 发现页 - 活动中心
+    - '^https?:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.com\.cainiao\.cnactivitycenter - reject-dict'
+    # 发现页 - 信用市场活动命中
+    - '^https?:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.com\.cainiao\.cncreditmarket\.hit\.getactivityhit\.cn - reject-dict'
+    # 发现页 - 龙泉页面资源内容
+    - '^https?:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn - reject-dict'
+    - '^https:\/\/nbcps-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn - reject'
+    - '^https:\/\/netflow-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.index - reject'
+    - '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.adkeyword\.get\.cn - reject'
+    - '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.m?show - reject'
+
+  body-rewrite:
+    - '^https:\/\/(cn-acs\.m|e2e-mtop)\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch response-jq del(.data.data.data.mainSearch.bizData.searchContents, .data.data.data.operationList)'
+    - '^https:\/\/e2e-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch\.cn response-jq del(.data.data.banner, .data.data.activity, .data.data.vip)'
+    - '^https:\/\/longquan-mtop\.cainiao\.com\/gw\/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn response-jq del(.data.result.placeContentMap["780001"].contentList)'
+    - '^https:\/\/netflow-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads response-jq if .data.result[0].materialId == "39017" then . else .data = {} end'
+  mock:
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.app\.home\.tabbar\.marketing\.get\.cn'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.adkeyword\.get\.cn'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.cncommunity\.my\.station\.query\.cn'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.(batch\.show\.v2|expose\.mreply|index)\.cn'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbopen\.miniapp\.recommend\.cpc\.cn'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbmensa\.research\.researchservice\.(acquire|event|close)\.cn'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbpresentation\.(homepage\.merge|tabbar\.marketing)\.get\.cn'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.com\.cainiao\.cnactivitycenter'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.com\.cainiao\.cncreditmarket\.hit\.getactivityhit\.cn'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.cainiao\.adx\.flyad\.getad'
+      text: '{}'
+      status-code: 200
+  script:
+    - match: '^https?:\/\/amdc\.m\.taobao\.com\/amdc\/mobileDispatch$'
+      name: 'header'
+      type: response
+    - match: '^https?:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.m?show\.cn'
+      name: 'cainiao'
+      type: response
+    - match: '^https?:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbpresentation\.(pickup\.empty\.page|protocol\.homepage)\.get\.cn'
+      name: 'cainiao'
+      type: response
+    - match: '^https?:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.nbfriend\.message\.conversation\.list\.cn'
+      name: 'cainiao'
+      type: response
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.app\.mine\.main\.cn'
+      name: '移除我的页面推广'
+      type: response
+      require-body: true
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.m?show\.cn'
+      name: '移除首页推广'
+      type: response
+      require-body: true
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.nbpresentation\.(pickup\.empty\.page|protocol\.homepage)\.get\.cn'
+      name: '移除首页推广'
+      type: response
+      require-body: true
+    - match: '^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.nbfriend\.message\.conversation\.list\.cn'
+      name: '移除消息中心推广'
+      type: response
+      require-body: true
+    - match: '^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.mshow'
+      name: '移除菜鸟小程序推广'
+      type: response
+      require-body: true
+
+script-providers:
+  'header':
+    url: 'https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/header.js'
+    interval: 86400
+  'cainiao':
+    url: 'https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/cainiao/cainiao.js'
+    interval: 86400
+  '移除我的页面推广':
+    url: 'https://kelee.one/Resource/Script/Cainiao/Cainiao_remove_ads.js'
+    interval: 86400
+  '移除首页推广':
+    url: 'https://kelee.one/Resource/Script/Cainiao/Cainiao_remove_ads.js'
+    interval: 86400
+  '移除消息中心推广':
+    url: 'https://kelee.one/Resource/Script/Cainiao/Cainiao_remove_ads.js'
+    interval: 86400
+  '移除菜鸟小程序推广':
+    url: 'https://kelee.one/Resource/Script/Cainiao/Cainiao_remove_ads.js'
+    interval: 86400

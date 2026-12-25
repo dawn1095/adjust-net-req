@@ -1,0 +1,14 @@
+#!name = X网页版会员标签页
+#!desc = 解锁X网页版会员标签页功能。原文链接https://t.me/inaisi/649
+#!author = fmz200
+#!icon = https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/X.png
+#!homepage = https://github.com/fmz200/wool_scripts
+#!tag=Dawn1095,VIP
+#!date = 2026-12-14
+#!loon_version = 3.5.1(983)
+
+[Script]
+response if ${url} ~= /^https?:\/\/x\.com\/i\/api\/graphql\/[^\/]+\/PinnedTimelines\?/i then script("https://raw.githubusercontent.com/fmz200/wool_scripts/main/Scripts/X/XWebEnhance.js") with tag="X网页版标签页", timeout=20, requires_body=true, img_url="https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/X.png"
+
+[MITM]
+hostname = x.com

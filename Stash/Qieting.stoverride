@@ -1,0 +1,24 @@
+name: '且听 𝕏'
+desc: '对 且听 深度学习探索;来自https://t.me/GieGie777。源：Loon/Qieting.plugin'
+icon: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/59/23/82/59238296-5c6b-b826-09ee-226119ab4c63/Placeholder.mill/400x400bb.webp'
+author: '@TmeNu11'
+category: '解锁会员'
+date: '2025-12-31 00:00:00'
+
+http:
+  mitm:
+    - '*.erduoshuku.cn'
+
+  url-rewrite:
+    - '^https?:\/\/api\.erduoshuku\.cn\/api\/pay\/free-membership - reject'
+  script:
+    - match: '^https?:\/\/api\.erduoshuku\.cn\/api\/(pay\/subscription\/(info|expiry-popup)|account\/user-profile)'
+      name: '解锁会员'
+      type: response
+      require-body: true
+      timeout: 60
+
+script-providers:
+  '解锁会员':
+    url: 'https://raw.githubusercontent.com/WeiGiegie/666/main/qieting.js'
+    interval: 86400

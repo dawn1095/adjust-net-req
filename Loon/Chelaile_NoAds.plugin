@@ -1,0 +1,35 @@
+#!name = 车来了去广告
+#!desc = 去除车来了App内广告
+#!author = Dawn1095
+#!icon = https://pp.myapp.com/ma_icon/0/icon_10626796_1765936986/256Bus.png
+#!date = 2026-12-14
+#!loon_version = 3.5.1(978)
+#!tag=Dawn1095,NoAds
+
+[Rewrite]
+# 图片广告 - 返回空图片
+request if ${url} ~= /^https?:\/\/pic1\.chelaile\.net\.cn\/adv\//i then reject_img(200)
+
+# API广告请求 - 返回空JSON对象
+request if ${url} ~= /^https?:\/\/api\.chelaile\.net\.cn\/adpub\//i then reject_dict(200)
+
+# 城市广告 - 返回空JSON对象
+request if ${url} ~= /^https?:\/\/api\.chelaile\.net\.cn\/goocity\/advert\//i then reject_dict(200)
+
+# 追踪广告 - 返回空响应
+request if ${url} ~= /^https?:\/\/atrace\.chelaile\.net\.cn\/adpub\//i then reject(200)
+
+# 追踪广告图片 - 返回空图片
+request if ${url} ~= /^https?:\/\/atrace\.chelaile\.net\.cn\/exhibit\?&adv_image/i then reject_img(200)
+
+# Web广告API - 返回空JSON对象
+request if ${url} ~= /^https?:\/\/web\.chelaile\.net\.cn\/api\/adpub\/ad/i then reject_dict(200)
+
+# CDN广告资源 - 返回空响应
+request if ${url} ~= /^https?:\/\/cdn\.\w{3}\.chelaileapp\.cn\/adpub/i then reject(200)
+
+# CDN API广告 - 返回空JSON对象
+request if ${url} ~= /^https?:\/\/cdn\.\w{3}\.chelaileapp\.cn\/api\/adpub/i then reject_dict(200)
+
+[MITM]
+hostname = pic1.chelaile.net.cn, api.chelaile.net.cn, atrace.chelaile.net.cn, web.chelaile.net.cn, *.chelaileapp.cn

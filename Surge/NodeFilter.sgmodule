@@ -1,0 +1,7 @@
+#!name=节点关键词滤除
+#!desc=把节点名中含指定关键词/字的节点从策略组可选项中滤除（常见用途：剔除「剩余流量」「到期时间」「官网」「客服」等被做成节点的订阅提示项，避免自动测速组选中后断网）。关键词在模块参数中编辑，多个用竖线 | 分隔。
+#!arguments=exclude:推荐|剩余|到期|过期|官网|客服|订阅|流量|重置|套餐|群组|邀请|发布|网址|备用,groups:*
+#!arguments-desc=exclude：要滤除的关键词，按正则片段填写，多个用 | 分隔，区分大小写。默认已含常见订阅提示词。\n\ngroups：只处理这些策略组，英文逗号分隔；填 * 表示处理全部可过滤的策略组。\n\n原理：为策略组追加 policy-regex-filter 的负向断言 ^(?!.*(关键词)).*$。因此只有通过 policy-path、include-all-proxies、include-other-group 引入成员的策略组可被过滤；成员逐个手写的策略组不适用（Surge 的 policy-regex-filter 不作用于显式成员），脚本会跳过并告知。\n\n用法：安装后在「模块」中长按本模块 →「编辑参数」改关键词；再到「脚本」中长按 NodeFilterRun 手动运行一次。脚本会改写当前配置的 [Proxy Group] 段并自动重载配置。改了关键词再运行一次即可（同一正则会被原地更新，不会重复叠加）。\n\n注意：自动改写依赖 /v1/profiles/section 接口（Surge iOS 6.0.0+ / Mac 6.11.0+）。低版本或托管配置/企业配置的 [Proxy Group] 段为只读，脚本降级为通知，把应填入的正则与策略组名单给出，需手工填入或先创建本地副本。
+
+[Script]
+NodeFilterRun = type=generic,script-path=https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/NodeFilter.js,argument="exclude={{{exclude}}}&groups={{{groups}}}",timeout=30

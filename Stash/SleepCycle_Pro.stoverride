@@ -1,0 +1,20 @@
+name: 'SleepCycle_Pro'
+desc: '解锁永久高级版。源：Loon/SleepCycle_Pro.plugin、Surge/SleepCycle_Pro.sgmodule'
+icon: 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/c2/00/84/c2008409-c56c-0bec-571e-25525bef0fa1/Placeholder.mill/400x400bb-75.webp'
+author: 'https://t.me/GieGie777'
+category: '解锁会员'
+
+http:
+  mitm:
+    - 'ch.sleepcycle.com'
+  script:
+    - match: '^https?:\/\/ch\.sleepcycle\.com\/api\/v1\/subscription/get$'
+      name: 'SleepCycle_Pro'
+      type: response
+      require-body: true
+      timeout: 10
+
+script-providers:
+  'SleepCycle_Pro':
+    url: 'https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Sleepcycle.js'
+    interval: 86400

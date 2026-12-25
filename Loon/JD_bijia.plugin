@@ -1,0 +1,14 @@
+#!name = 京东比价
+#!desc =  打开京东点开商品“详情”页显示历史价格，30天最低价，90天最低价，180天最低价，365天最低价，618价格，双11价格，双12价格，涨/降百分比幅度。数据来自第三方加密接口仅提供价格。原贴地址https://t.me/GieGie777/3933
+#!author = @WeiGiegie
+#!tag=Dawn1095,购物
+#!category = 购物
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7b/9e/1b/7b9e1b3d-92b8-a87f-6d9e-aaa4ed0dae66/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/400x400ia-75.webp
+#!date = 2026-12-14
+#!loon_version = 3.5.1(983)
+
+[MITM]
+hostname = in.m.jd.com
+
+[Script]
+response if ${url} ~= /^https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Jd_bijia.js") with tag="京东比价", timeout=10, requires_body=true

@@ -1,0 +1,31 @@
+name: '夸克浏览器'
+desc: '移除阅读广告，精简我的页面。转载自https://surge.qingr.moe/。源：Surge/Quark.sgmodule'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/QuarkBrowser.png'
+author: '可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]'
+category: '广告净化'
+date: '2025-05-10'
+homepage: 'https://github.com/luestr/ProxyResource/blob/main/README.md'
+openUrl: 'https://apps.apple.com/app/id1160172628'
+
+http:
+  mitm:
+    - 'huichuan.sm.cn'
+    - 'stars.shuqireader.com'
+    - 'open-cms-api.quark.cn'
+
+  url-rewrite:
+    - '^https:\/\/huichuan\.sm\.cn\/nativead$ - reject'
+  mock:
+    - match: '^https:\/\/stars\.shuqireader\.com\/kkios\/render\/load\/resource\/appConfig$'
+      text: '{}'
+      status-code: 200
+  script:
+    - match: '^https:\/\/open-cms-api\.quark\.cn\/open-cms'
+      name: '精简我的页面'
+      type: response
+      require-body: true
+
+script-providers:
+  '精简我的页面':
+    url: 'https://kelee.one/Resource/Script/QuarkBrowser/QuarkBrowser_remove_ads.js'
+    interval: 86400

@@ -1,0 +1,14 @@
+#!name=OtterLife Pro
+#!desc=解锁 OtterLife 永久会员。目前仅支持Loon，Script Hub转换后不会生效。
+#!author = ChangXiaoqiang
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/11/af/b4/11afb465-0aeb-84ec-c20e-1a9481e304ee/Placeholder.mill/400x400bb-75.webp
+#!tag=Dawn1095,VIP
+#!category=会员解锁
+#!date=2026-12-14
+#!loon_version = 3.5.1(983)
+
+[Script]
+response if ${url} ~= /^https?:\/\/otter-api\.codefuture\.top\/v\d+\/user\/current/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Otterlife.js") with tag="OtterLife解锁", timeout=10, requires_body=true
+
+[MITM]
+hostname = otter-api.codefuture.top

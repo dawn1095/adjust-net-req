@@ -1,0 +1,10 @@
+# Apple_location_FIX_list
+# 苹果天气定位服务直连
+weather-data.apple.com,DIRECT
+api.weather.apple.com,DIRECT
+weatherkit.apple.com,DIRECT
+gs-loc.apple.com,DIRECT
+ls.apple.com,DIRECT
+ls.apple.com.cn,DIRECT
+*.apple.com,DIRECT
+*.icloud.com,DIRECT

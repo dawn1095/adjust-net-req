@@ -1,0 +1,50 @@
+#!name = 懂车帝开屏广告拦截
+#!desc = 拦截懂车帝 App 开屏广告：覆盖穿山甲(Pangle)全部 SDK 域名族、GroMore 广告网关(ads*-normal.zijieapi.com)、DataSail 转化归因及字节埋点域名。启用后请彻底退出并重启懂车帽数次，已缓存的旧广告才会消失。
+#!author = AI agents
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/66/92/e7/6692e7db-37a2-c7b7-d36e-243942e69a5f/Placeholder.mill/400x400bb-75.webp
+#!tag = 去广告,懂车帝
+
+[Rule]
+# —— 穿山甲(Pangle/CSJ) SDK 域名族（来源：blackmatrix7/ios_rule_script ByteDance.list + anti-AD 交叉验证）——
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pangolin-dsp-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-dsp-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,panplayable-toutiao.com,REJECT
+DOMAIN-SUFFIX,panplayable-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pangle.cn,REJECT
+DOMAIN-SUFFIX,pangle.io,REJECT
+# —— 广告素材/资源 CDN ——
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pglstatp-snssdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pglstatp-sdk-toutiao.com,REJECT
+# —— GroMore/巨量广告网关（多线路变体，anti-AD 收录）——
+DOMAIN-SUFFIX,ad.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads3-normal.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads3-normal-hl.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads3-normal-lf.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads3-normal-lq.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads5-normal.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads5-normal-hl.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads5-normal-lf.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads5-normal-lq.zijieapi.com,REJECT
+# —— 风控/动态资源/埋点（精确子域，避免误伤 *.snssdk.com 核心内容 API）——
+DOMAIN-SUFFIX,mssdk5-normal-hl.zijieapi.com,REJECT
+DOMAIN-SUFFIX,mssdk.zijieapi.com,REJECT
+DOMAIN-SUFFIX,gecko.zijieapi.com,REJECT
+DOMAIN-SUFFIX,applog.zijieapi.com,REJECT
+DOMAIN-SUFFIX,log.zijieapi.com,REJECT
+DOMAIN-SUFFIX,mcs.zijieapi.com,REJECT
+DOMAIN-SUFFIX,mon.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ib-hl.snssdk.com,REJECT
+DOMAIN-SUFFIX,is-hl.snssdk.com,REJECT
+DOMAIN-SUFFIX,extlog.snssdk.com,REJECT
+DOMAIN-SUFFIX,bds.snssdk.com,REJECT
+DOMAIN-SUFFIX,abtest-ch.snssdk.com,REJECT
+DOMAIN-SUFFIX,gecko.snssdk.com,REJECT
+DOMAIN-SUFFIX,gecko-hl.snssdk.com,REJECT
+DOMAIN-SUFFIX,gecko-lq.snssdk.com,REJECT
+# —— DataSail 转化归因：KEYWORD 兜底所有 datasailN-地区-线路 子域组合 ——
+DOMAIN-KEYWORD,datasail,REJECT

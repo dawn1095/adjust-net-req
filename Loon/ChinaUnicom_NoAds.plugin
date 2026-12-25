@@ -1,0 +1,52 @@
+#!name=中国联通净化[墨鱼版]
+#!desc=中国联通 APP 去广告（移植自 ddgksf2013 规则）
+#!author=ddgksf2013
+#!tag=Dawn1095,NoAds
+#!update=2026-12-14
+#!loon_version = 3.5.1(983)
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/13/97/35/139735d4-8fa9-73c1-147c-ae2ddd9c4c3c/AppIcon-0-0-1x_U007epad-0-11-0-0-85-220.png/400x400ia-75.webp
+
+[Rule]
+# Host 拦截
+DOMAIN-SUFFIX,ad.10010.com，REJECT
+
+# 首页瀑布流
+URL-REGEX,^https?:\/\/img\.client\.10010\.com\/homejingxuan12\/js\/(pubuliu|1homeView),REJECT
+
+# 广告推送
+URL-REGEX,^https?:\/\/m\.client\.10010\.com\/mobileserviceimportant\/customer\/querySmartServicekhd\.htm,REJECT
+
+# 新人专享
+URL-REGEX,^https?:\/\/m\.client\.10010\.com\/clientIndex\/api\/v1\/index\/queryIndexExclusiveOffers,REJECT
+
+
+[Rewrite]
+# 热搜词
+
+# 首页底部 ICON
+
+# 借钱
+
+# 积分
+
+# 彩铃
+
+# 横幅
+
+# 本地图片推广
+
+
+[Script]
+
+# 热搜词清空
+response if ${url} ~= /^https?:\/\/m\.client\.10010\.com\/search_service\/search\/searchScrollWord/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Unicom_clean_search.js") with tag="unicom_clean_search.js", timeout=10, requires_body=true
+
+# 首页 ICON 清理
+response if ${url} ~= /^https?:\/\/m\.client\.10010\.com\/clientIndex\/homefusion\/fuInter/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Unicom_home_icon.js") with tag="unicom_home_icon.js", timeout=10, requires_body=true
+
+# 通用 data={} 清空脚本
+response if ${url} ~= /^https?:\/\/m\.client\.10010\.com\/clientMyPage\/v\d\/api\/(myWallet|myPoints|myColorfulRingtone|newUserInfo|getDeviceInfo)/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Unicom_empty_data.js") with tag="unicom_empty_data.js", timeout=10, requires_body=true
+
+
+[MITM]
+hostname = m.client.10010.com, img.client.10010.com

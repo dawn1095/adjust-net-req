@@ -1,0 +1,67 @@
+#!name = 微信小程序净化
+#!desc = 净化常用的微信小程序广告
+#!author = ChangXiaoqiang[https://github.com/ChangXaoqiang/script]
+#!tag=Dawn1095,NoAds
+#!icon = http://www.kuaipng.com/Uploads/pic/w/2020/06-11/85112/water_85112_260_260.png
+#!date = 2026-12-14
+#!loon_version = 3.5.1(978)
+
+[Rewrite]
+# ===== 腾讯健康相关广告 =====
+request if ${url} ~= /^https:\/\/static\.wecity\.qq\.com\/thop-client\/static\//i then reject
+request if ${url} ~= /^https:\/\/resource\.wesure100\.com\//i then reject
+request if ${url} ~= /^https:\/\/static\.wecity\.qq\.com\/lego_next_resources\//i then reject
+request if ${url} ~= /^https:\/\/.*\.wecity\.qq\.com\/trpcapi\/AdvCfg\//i then reject(200)  # 返回200，防止小程序报错
+request if ${url} ~= /^https:\/\/static\.wecity\.qq\.com\/monument\/config\/static\/img\/.*\.png/i then reject(200)
+request if ${url} ~= /^https:\/\/h5\.baike\.qq\.com\/api\/access\/json\/txjk\/cmd\/GetAdsRcm/i then reject
+
+# ===== 保险、健康推送广告 =====
+request if ${url} ~= /^https:\/\/api\.weino\.cn\/2\/push\//i then reject
+request if ${url} ~= /^https:\/\/ads\.ysepay\.com\/ads\//i then reject
+
+# ===== 支付、扫码广告 =====
+request if ${url} ~= /^http:\/\/scanpay\.tdzntech\.com\/scanpay\/cparkAd\//i then reject
+
+# ===== 百度相关广告 =====
+request if ${url} ~= /^https:\/\/webmap0\.bdimg\.com\/zt\//i then reject
+request if ${url} ~= /^https:\/\/zt\.baidu\.com\/activity\//i then reject
+request if ${url} ~= /^https:\/\/navi-voice\.cdn\.bcebos\.com\/files\//i then reject
+
+# ===== 其它图片广告 =====
+request if ${url} ~= /^http:\/\/cdn-evone\.oss-cn-beijing\.aliyuncs\.com\/cms_img\/1733915269952\.jpeg/i then reject
+request if ${url} ~= /^https?:\/\/ad\.12306\.cn\//i then reject
+request if ${url} ~= /^https?:\/\/adashx\.ut\.cainiao\.com\//i then reject
+
+# ===== 威锋开屏广告 =====
+request if ${url} ~= /^https:\/\/api\.wfdata\.club\/v2\/yesfeng\/yesList/i then reject
+
+# ===== 元气森林广告 =====
+request if ${url} ~= /^https:\/\/gos-static\.yqslmall\.com\/gos-admin\/online\/IMAGE\//i then reject
+
+# ===== EMS广告 =====
+request if ${url} ~= /^https:\/\/mini\.ems\.com\.cn\/youzheng\/ad\//i then reject
+request if ${url} ~= /^https:\/\/card\.wecity\.qq\.com\/trpcapi\/AdvCfg\/AdvRulePlay/i then reject
+request if ${url} ~= /^https:\/\/ump\.ems\.com\.cn\/mailAd\//i then reject
+request if ${url} ~= /^https:\/\/wximg\.wxs\.qq\.com\//i then reject
+request if ${url} ~= /^https?:\/\/.*minorshort\.weixin\.qq\.com\/mmtls\//i then reject
+
+# ===== 饿了么取餐广告 =====
+request if ${url} ~= /^https?:\/\/kr\.ele\.me\/webapp\/advert\//i then reject
+
+# ===== 360及电商广告 =====
+request if ${url} ~= /^https?:\/\/iosapp\.click\/stat\//i then reject
+request if ${url} ~= /^https:\/\/aiad-aisuda\.cdn\.bcebos\.com\//i then reject
+request if ${url} ~= /^https:\/\/ossgw\.alicdn\.com\//i then reject
+request if ${url} ~= /^https:\/\/.*\.360buyimg\.com\//i then reject
+request if ${url} ~= /^https:\/\/4gimg\.map\.qq\.com\/map\/06ae04f8e4082afb813a1dad20083a30\.png/i then reject
+request if ${url} ~= /^https:\/\/pgdt\.gtimg\.cn\//i then reject
+request if ${url} ~= /^https:\/\/m\.360buyimg\.com\//i then reject_img(200)  # 图片广告
+request if ${url} ~= /^https:\/\/img\.ithome\.com\/zuihuimai\//i then reject_img(200)
+request if ${url} ~= /^https:\/\/adashbc\.ut\.taobao\.com\//i then reject_img(200)
+
+# ===== 闪送广告 =====
+request if ${url} ~= /^https:\/\/miniprogram\.ishansong\.com\/cms\/faq\/query/i then reject
+request if ${url} ~= /^https:\/\/ads\.ishansong\.com\/advert/i then reject
+
+[MitM]
+hostname = miniprogram.ishansong.com, ads.ishansong.com, 360buyimg.com, 4gimg.map.qq.com, adashbc.ut.taobao.com, aiad-aisuda.cdn.bcebos.com, api.wecity.qq.com, card.wecity.qq.com, ct-bucket.oss-cn-shenzhen.aliyuncs.com, h5.baike.qq.com, img.ithome.com, iosapp.click, kr.ele.me, lego_next_resources.wecity.qq.com, m.360buyimg.com, mini.ems.com.cn, ossgw.alicdn.com, pgdt.gtimg.cn, resource.wesure100.com, static.wecity.qq.com, wechat.xcx1.ctpark.cn, wximg.wxs.qq.com

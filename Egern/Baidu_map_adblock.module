@@ -1,0 +1,116 @@
+# ============================================================
+# 百度地图去广告 —— Egern 单文件模块（无外部脚本）
+# 基于 5 次抓包分析
+#
+# 说明：本模块全部用 Egern 原生能力实现，无需外部 .js 脚本：
+#   rules         域名级 + url_regex 精确拦截（REJECT = 断连）
+#   body_rewrites 修改 naviinit 响应，关闭导航结束页推荐卡
+#   mitm          解密必要域名
+#
+# 关键结论：
+#   - 灰色X浮窗 = 导航结束页推荐卡，框架是客户端本地UI。
+#     拦截 qt=ads 只能去内容(GIF)，去不掉框架。
+#     必须用 body_rewrites 关闭 naviinit 的
+#     can_show_recommend_switch / open_recommend 等开关，
+#     客户端才不渲染该卡片。
+#   - crossmarketing 接口的「远方卡片 yuanfang_card」「UGC卡片
+#     du_card_ugc_talos」是营销卡片，需 REJECT 断连(不能 200空响应)。
+# ============================================================
+
+name: "百度地图去广告"
+description: "完整屏蔽百度地图广告、开屏广告、营销卡片、导航结束页推荐卡(灰色X浮窗)及广告统计。单文件自包含，需MitM解密。"
+author: "Minis"
+
+rules:
+  # ---------- 广告 SDK / 统计域名（域名级，无需 MitM）----------
+  - domain_suffix:
+      match: "nsclick.baidu.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "mbd.baidu.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "afdconf.baidu.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "sofire.baidu.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "integralwall.baidu.com"
+      policy: REJECT
+  - domain_suffix:
+      match: "i.qchannel03.cn"
+      policy: REJECT
+  - domain_suffix:
+      match: "h2tcbox.baidu.com"
+      policy: REJECT
+
+  # ---------- 广告素材 CDN ----------
+  - domain_suffix:
+      match: "map-mobile-opnimg.cdn.bcebos.com"
+      policy: REJECT
+
+  # ---------- 开屏广告埋点（秒针监测）----------
+  - domain_suffix:
+      match: "bz-ipdx.baidu.com"
+      policy: REJECT
+
+  # ---------- 广告/营销接口（url_regex，需 MitM）----------
+  # 广告接口 qt=ads
+  - url_regex:
+      match: 'qt=ads'
+      policy: REJECT
+  # 远方卡片（营销推荐）
+  - url_regex:
+      match: '/client/crossmarketing/\?.*yuanfang_card'
+      policy: REJECT
+  # UGC 内容卡片（探店/笔记推荐）
+  - url_regex:
+      match: '/client/crossmarketing/\?.*du_card_ugc_talos'
+      policy: REJECT
+  # 用车营销
+  - url_regex:
+      match: 'yongche\.baidu\.com/(gomarketing|operationgirdle)'
+      policy: REJECT
+
+# ============================================================
+# 关闭导航结束页推荐卡（改 naviinit 响应，解决灰色X浮窗）
+# 连续替换：
+#   can_show_recommend_switch  true -> false （推荐卡总开关）
+#   open_recommend             1    -> 0     （打开推荐）
+#   finish_page_preload_setting disabled false -> true （结束页预加载）
+# ============================================================
+body_rewrites:
+  - response_regex:
+      match: '^https://appnavi\.baidu\.com/mop/naviinit'
+      find: '"can_show_recommend_switch":true'
+      replace: '"can_show_recommend_switch":false'
+  - response_regex:
+      match: '^https://appnavi\.baidu\.com/mop/naviinit'
+      find: '"open_recommend":1([,}])'
+      replace: '"open_recommend":0$1'
+  - response_regex:
+      match: '^https://appnavi\.baidu\.com/mop/naviinit'
+      find: '"finish_page_preload_setting":\{"disabled":false'
+      replace: '"finish_page_preload_setting":{"disabled":true'
+
+# ============================================================
+# MitM：解密以下域名（body_rewrites / url_regex 生效的前提）
+# 导入后需在 Egern 里确认：
+#   1) MitM 已开启
+#   2) 已安装并信任 Egern 根证书
+#   3) 主配置 MitM 的 hostnames 未与模块冲突
+# ============================================================
+mitm:
+  hostnames:
+    includes:
+      - "newclient.map.baidu.com"
+      - "yongche.baidu.com"
+      - "appnavi.baidu.com"
+
+# ============================================================
+# 说明：
+#  - baiqueling.baidu.com / bailingniao2.baidu.com 为「明星语音包」资源，勿屏蔽。
+#  - newclient.map.baidu.com 承载地图核心接口，禁止整域拦截，
+#    仅用 url_regex 精确拦截 qt=ads 与营销 container。
+# ============================================================

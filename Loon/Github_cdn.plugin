@@ -1,0 +1,13 @@
+#!name=GitHub Raw Auto CDN
+#!desc=将 GitHub Raw 请求自动重定向到 CDN
+#!author=𝐎𝐍𝐙𝟑𝐕
+#!homepage=https://t.me/onz3v_channel
+#!version=1.0.0
+#!date=2026-12-14
+#!loon_version = 3.5.1(983)
+
+[Script]
+request if ${url} ~= /^https?:\/\/raw\.githubusercontent\.com/.+/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Index.js") with tag="GitHub源文件自动CDN", timeout=5
+
+[MITM]
+hostname = raw.githubusercontent.com

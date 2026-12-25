@@ -1,0 +1,22 @@
+#!name = 芒果TV
+#!desc = Vip+会员画质+去广告,页面优化
+#!tag=Dawn1095,NoAds,VIP
+#!author = WeiGiegie
+#!homepage = https://t.me/GieGie777
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/5c/d9/b0/5cd9b0fd-cfd5-3e6b-63a4-bfa3e4b237e7/AppIcon-0-0-1x_U007ephone-0-1-0-0-0-85-220.png/400x400ia-75.webp
+#!date = 2026-12-14
+#!loon_version = 3.5.1(983)
+
+[Rewrite]
+# 拒绝广告请求
+request if ${url} ~= /^https?://mobile\.da\.mgtv\.com/m/page/i then reject
+
+[Script]
+# 芒果TV VIP解锁
+response if ${url} ~= /^https?:\/\/.*mgtv\.com.*(GetUserInfo|module\/list\?_support|app\/bdboot|pullReleaseInfo|floor\/detail|video\/source|entry\?_support).*$/i then script("https://raw.githubusercontent.com/WeiGiegie/666/main/mgtv.js") with tag="芒果TV-VIP", timeout=60, requires_body=true
+
+# 芒果TV 画质请求头
+request if ${url} ~= /^https?:\/\/mobile-stream\.api\.mgtv\.com\/v1\/video\/source\?/i then script("https://raw.githubusercontent.com/WeiGiegie/666/main/mgtk.js") with tag="芒果TV-画质", timeout=60, requires_body=false
+
+[MITM]
+hostname = *.mgtv.com, mobile-stream.api.mgtv.com, mobile.da.mgtv.com

@@ -1,0 +1,39 @@
+#!name = 腾讯地图 去广告
+#!desc = 拦截腾讯地图广点通(GDT)/优量汇 exapp 开屏广告/腾讯广告/广告素材/RTA 广告与埋点上报，以及“我的”页积分中心/活动专区、积分 banner 配置、开屏运营海报（URL 拦截需开启 MITM 并信任证书）
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/01/75/1a/01751a47-1379-8459-e76e-6665dcc75d08/Placeholder.mill/400x400Icon.ApSiOS01-75.webp
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-23
+#!tag = 去广告
+#!type = normal
+
+[Rule]
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,gdtimg.com,REJECT
+DOMAIN-SUFFIX,ugdtimg.com,REJECT
+DOMAIN-SUFFIX,e.qq.com,REJECT
+DOMAIN-SUFFIX,tgideas.qq.com,REJECT
+DOMAIN,pgdt.gtimg.cn,REJECT
+DOMAIN,rta.map.qq.com,REJECT
+# 优量汇(GDT)开屏/应用推广广告请求：GET /exapp?spsa=1&posid=...&sdkver=4.735.2（抓包 2026-12-22）
+DOMAIN-SUFFIX,us.l.qq.com,REJECT
+# 地图埋点上报（POST /tr），非功能必需，上游广告规则集同列为腾讯广告域
+DOMAIN-SUFFIX,analytics.map.qq.com,REJECT
+
+[Rewrite]
+# ===== 地图侧运营/积分/活动接口（需 MITM）=====
+# 返回空 JSON 避免客户端解析报错；抓包 2026-12-22 证实命中后客户端拿到 size=2 的 {}
+request if ${url} ~= /^https?:\/\/(mmapgwh|apis)\.map\.qq\.com\/homepage\/servicecard\/ucenter\/activity-list/ then reject_dict(200)
+request if ${url} ~= /^https?:\/\/(mmapgwh|apis)\.map\.qq\.com\/mapinfra\/user_growth_portal/ then reject_dict(200)
+request if ${url} ~= /^https?:\/\/(mmapgwh|apis)\.map\.qq\.com\/credit\/v1\// then reject_dict(200)
+request if ${url} ~= /^https?:\/\/(mmapgwh|apis)\.map\.qq\.com\/credit_page\/api\/v1\// then reject_dict(200)
+request if ${url} ~= /^https?:\/\/(mmapgwh|apis)\.map\.qq\.com\/integral_mall\/api\/v1\// then reject_dict(200)
+# Apollo 运营配置：businessKey 05872c3 的 get-config 返回 moduleKey=credit_banner（积分页 banner 运营活动：
+# 图片 4gimg.map.qq.com + 落地页 map.wap.qq.com/online/h5_activity_*）。功能配置走 /get-key-config，不受影响
+request if ${url} ~= /^https?:\/\/apollo\.map\.qq\.com\/api\/v1\/[^/]+\/get-config/ then reject_dict(200)
+# 开屏运营海报素材：multimedia.map.qq.com/mapbigdata/0/screen_poster_<hash>/0（实图确认为腾讯地图
+# “参与互动话题”圣诞运营海报，非应用默认启动图）；reject_img 返回透明图避免图片加载报错
+request if ${url} ~= /^https?:\/\/multimedia\.map\.qq\.com\/mapbigdata\/[^/]+\/screen_poster_/ then reject_img(200)
+
+[MitM]
+hostname = mmapgwh.map.qq.com, apis.map.qq.com, apollo.map.qq.com, multimedia.map.qq.com

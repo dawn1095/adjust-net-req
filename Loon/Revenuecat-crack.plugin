@@ -1,0 +1,23 @@
+#!name = RevenueCat 合集解锁
+#!desc = 适配多款App的RevenueCat订阅解锁，包含星锤日记、倒数鸭、Structured等
+#!author = Yu9191
+#!icon = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Universal.png
+#!homepage = https://github.com/Yu9191/Rewrite
+#!tag=Dawn1095,VIP
+#!date = 2026-12-14
+#!loon_version = 3.5.1(983)
+
+[Rule]
+DOMAIN,api.lianjiu.fun,REJECT
+DOMAIN,api.revenuecat.com,PROXY
+DOMAIN,api.rc-backup.com,PROXY
+
+[Script]
+# 修改响应
+response if ${url} ~= /^https:\/\/(api\.revenuecat\.com|api\.rc-backup\.com)\/.+\/(receipts$|subscribers\/[^/]+$)/i then script("https://raw.githubusercontent.com/Yu9191/Rewrite/main/Revenuecat.js") with tag="RevenueCat_Response", timeout=10, requires_body=true
+
+# 清理请求头
+request if ${url} ~= /^https:\/\/(api\.revenuecat\.com|api\.rc-backup\.com)\/.+\/(receipts$|subscribers\/[^/]+$)/i then script("https://raw.githubusercontent.com/Yu9191/Rewrite/main/Revenuecat.js") with tag="RevenueCat_Request", timeout=10, requires_body=false
+
+[MITM]
+hostname = api.revenuecat.com, api.rc-backup.com, api.lianjiu.fun

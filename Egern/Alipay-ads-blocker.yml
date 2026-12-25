@@ -1,0 +1,50 @@
+# Egern Plugin Module: Alipay Ad Blocker
+# 插件模块：支付宝广告拦截器
+# 版本：1.0.0
+# 使用方法：Settings → Modules → Import from Files → 选择此文件
+
+---
+#!name: [Alipay] 支付宝去广告
+#!desc: 拦截首页信息流、启动页、推广弹窗等广告
+#!author: Minis AI Assistant
+#!version: 1.0.0
+
+mitm:
+  enabled: true
+  hosts:
+    "*.alipay.com": cert
+    "*.gw.alipay.com": cert
+    "*.acdc.m.taobao.com": cert
+    "*.render-wq.m.taobao.com": cert
+    "*.amdc.m.taobao.com": cert
+
+rewrite:
+  url:
+    # === 首页信息流广告 ===
+    - {match: "^https://gw\\.alipay\\.com/osb/.*?homepage.*?(card|feed).*?$", replace: "data:application/json;base64,eyJkYXRhIjpbXSwic3VjY2VzcyI6dHJ1ZX0="}
+    
+    # === 促销活动弹窗 ===
+    - {match: "^https://gw\\.alipay\\.com/osb/.*?promotion.*?$", replace: "data:application/json;base64,eyJkYXRhIjpbXSwic3VjY2VzcyI6dHJ1ZX0="}
+    
+    # === 淘宝 WebView 广告（支付宝内的淘宝服务） ===
+    - {match: "^https://acdc\\.m\\.taobao\\.com/g[^?]*ad[^?]*$", replace: "http://127.0.0.1/"}
+    
+    # === 启动页 Banner ===
+    - {match: "^https://render-wq\\.m\\.taobao\\.com/[a-z]+/home.*?", replace: "data:application/json;base64,ew=="}
+
+rules:
+  # 支付宝域名直连（避免代理干扰）
+  - DOMAIN-SUFFIX,alipay.com,DIRECT
+  - DOMAIN-SUFFIX,alipays.com,DIRECT
+  - DOMAIN-SUFFIX,gw.alipay.com,DIRECT
+
+# === 可选功能（默认关闭，需要时取消注释）===
+# 
+# 响应体正则替换 - 清空 JSON 中的广告字段
+# rewrite:
+#   body:
+#     # 移除 ad 数组
+#     - {match: {"url_regex": "^https://gw\\.alipay\\.com/", "content_type": "application/json", "body_regex": '"ad"[\\s\\S]*?:\\[("[^"]*"\\s*,?\\s*)+\\]'}, replace: '"ad":[]', condition: response}
+#     
+#     # 移除 recommendation 推荐列表
+#     - {match: {"url_regex": "^https://gw\\.alipay\\.com/", "content_type": "application/json", "body_regex": '"recommendation"[\\s\\S]*?:\\[[^\\]]*\\]'}, replace: '"recommendation":[]', condition: response}

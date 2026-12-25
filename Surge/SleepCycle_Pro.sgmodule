@@ -1,0 +1,15 @@
+#!name=SleepCycle_Pro
+#!desc=解锁永久高级版。转载自https://t.me/GieGie777
+#!category=解锁会员
+#!tags=解锁会员
+#!icon=https://github.com/ChangXaoqiang/script/blob/main/icon/sleep_cycle.PNG?raw=true
+#脚本作者:https://t.me/GieGie777
+#更新时间:2024年
+#电报频道:https://t.me/GieGie777
+#使用声明：️仅供学习交流，🈲️商业用途
+
+[Script]
+SleepCycle_Pro = type=http-response,pattern=^https?:\/\/ch\.sleepcycle\.com\/api\/v1\/subscription/get$,requires-body=1,max-size=0,script-path=https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Sleepcycle.js
+
+[MITM]
+hostname= %APPEND% ch.sleepcycle.com

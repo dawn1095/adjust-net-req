@@ -1,0 +1,13 @@
+#!name = 地震预警svip
+#!desc = 📡 实时监测全国地震预警信息，提供震中分布、震级详情及倒计时预警通知。支持推送提醒、灾害地图可视化，并可自定义预警范围。
+#!author = Yu9191
+#!date = 2025-10-13
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/67/0c/b4/670cb480-5022-f34f-3566-e873569fd2e7/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/460x0w.webp
+#!category = Dawn1095
+#!system = iOS, iPadOS, macOS
+
+[Script]
+dzyj = type=http-response,pattern=^https?:\/\/mobile-new\.chinaeew\.cn\/v1\/order\/apple\/vip,requires-body=1,script-path=https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Dzyj.js,timeout=60,engine=auto
+
+[MITM]
+hostname = %APPEND% mobile-new.chinaeew.cn

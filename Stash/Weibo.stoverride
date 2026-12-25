@@ -1,0 +1,233 @@
+name: '微博'
+desc: '净化开屏广告、推广、获得会员图标、消息页及信息流净化。非原创，整理自其他人发布的插件，作者署名已经署名在插件描述中，如有问题，请联系作者。。源：Surge/Weibo.sgmodule'
+icon: 'https://companieslogo.com/img/orig/WB-9dcc889a.png?t=1720244494'
+category: '广告净化'
+date: '2025-05-10'
+
+rules:
+  - 'DOMAIN-SUFFIX,uve.weibo.com,DIRECT'
+  - 'DOMAIN,huodong.weibo.cn,REJECT'
+  - 'DOMAIN-SUFFIX,biz.weibo.com,REJECT'
+
+http:
+  mitm:
+    - '*.weibo.cn'
+    - '*.weibo.com'
+    - 'sinaurl.cn'
+    - 't.cn'
+    - 'weibo.cn'
+    - 'api.weibo.cn'
+    - 'mapi.weibo.com'
+    - '*.uve.weibo.com'
+    - 'new.vip.weibo.cn'
+  mock:
+    - match: '^https:\/\/api\.weibo\.cn\/2\/(?:ug\/checkin\/list|push\/daily)'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/2\/!\/live\/media_homelist\?'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/2\/comments\/bullet_screens\?'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/2\/photo\/info\?'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_positive|push_info)'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/2\/vote\/get_vote_detail\?'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/2\/!\/chaohua\/discovery\/home_bottom\/switch\?'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/2\/!\/huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange)'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/2\/!\/wbox\/\w+\/(?:home_bottom_modal|interest_category)'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/2\/search\/container_discover\?'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/2\/hot\/hours_spotlight\?'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/2\/video\/redpacket\?'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/!\/(sug\/list\/finderchange|was\/finder\/searchbarchange)\?'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/api\.weibo\.cn\/2\/video\/tiny_video_info_show\?'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/bootrealtime\.uve\.weibo\.com\/v[23]\/ad\/realtime'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php)'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/card\.weibo\.com\/article\/m\/aj\/(?:reward|uvead)'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/weibo\.com\/ttarticle\/x\/m\/aj\/(?:reward|uvead)'
+      text: '{}'
+      status-code: 200
+  script:
+    - match: '^https:\/\/api\.weibo\.cn\/2\/(?:checkin\/show|client\/publisher_list|push\/active)'
+      name: '移除首页推广'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/groups\/allgroups\/v2\?'
+      name: '移除首页顶部标签'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/(?:cardlist|page)'
+      name: '移除信息流广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/comments\/build_comments\?'
+      name: '移除评论区广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/(?:container\/asyn|flowlist|flowpage)'
+      name: '移除个人微博详情页广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/friendships\/(?:create|destroy)'
+      name: '移除关注、取消关注弹窗'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/profile\/(?:container_timeline|dealatt|me|statuses\/tab|userinfo)'
+      name: '移除个人主页广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/shproxy\/chaohua\/discovery\/searchactive\?'
+      name: '移除超话搜索页广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_timeline(?:_hot|_topic|_topicpage|_unread)?|repost_timeline|unread_hot_timeline)'
+      name: '移除信息流广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:extend|show)'
+      name: '移除微博详情页广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/video\/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list)\?'
+      name: '移除视频流广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/!\/huati\/discovery_home_bottom_channels\?'
+      name: '移除超话顶部标签'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/direct_messages\/user_list\?'
+      name: '移除消息页列表广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/messageflow\/notice\?'
+      name: '移除消息页提醒'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/search\/(?:container_timeline|finder)'
+      name: '移除热门微博信息流广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/api\.weibo\.cn\/2\/searchall\?'
+      name: '移除发现页搜索结果广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/bootpreload\.uve\.weibo\.com\/v[12]\/ad\/preload'
+      name: '移除开屏广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php'
+      name: '移除开屏广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua)'
+      name: '移除开屏广告'
+      type: response
+      require-body: true
+    - match: '^https:\/\/new\.vip\.weibo\.cn\/aj\/appicon\/list\?'
+      name: '会员图标'
+      type: response
+      require-body: true
+    - match: '^https?://m?api\.weibo\.c(n|om)/2/(cardlist|searchall|page|messageflow|statuses/(unread_)?friends(/|_)timeline|groups/timeline|statuses/(container_timeline|unread_hot_timeline|extend|video_mixtimeline)|profile/(me|container_timeline)|video/(community_tab|remind_info|tiny_stream_video_list)|checkin/show|\!/live/media_homelist|comments/build_comments|container/get_item|search/(finder|container_timeline|container_discover))'
+      name: '微博净化'
+      type: response
+      require-body: true
+    - match: '^https?://(sdk|wb)app\.uve\.weibo\.com(/interface/sdk/sdkad.php|/wbapplua/wbpullad.lua)'
+      name: '微博净化_2'
+      type: response
+      require-body: true
+    - match: '^https://api.weibo.cn/2/!/client/light_skin'
+      name: '微博净化'
+      type: response
+      require-body: true
+    - match: '^https://new.vip.weibo.cn/littleskin/preview'
+      name: '微博净化'
+      type: response
+      require-body: true
+
+script-providers:
+  '移除首页推广':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除首页顶部标签':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除信息流广告':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除评论区广告':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除个人微博详情页广告':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除关注、取消关注弹窗':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除个人主页广告':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除超话搜索页广告':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除微博详情页广告':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除视频流广告':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除超话顶部标签':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除消息页列表广告':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除消息页提醒':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除热门微博信息流广告':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除发现页搜索结果广告':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '移除开屏广告':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '会员图标':
+    url: 'https://kelee.one/Resource/Script/Weibo/Weibo_remove_ads.js'
+    interval: 86400
+  '微博净化':
+    url: 'https://raw.githubusercontent.com/zmqcherish/proxy-script/main/weibo_main.js'
+    interval: 86400
+  '微博净化_2':
+    url: 'https://raw.githubusercontent.com/zmqcherish/proxy-script/main/weibo_launch.js'
+    interval: 86400

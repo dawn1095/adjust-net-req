@@ -1,0 +1,61 @@
+# 中国移动去广告模块（基于 IPA v12.5.2 实际逆向重写）
+# 作者：ChangXiaoqiang
+# 日期：2026-08-30
+# 说明：本模块依据对 v12.5.2 主二进制（230MB，Mach-O arm64）真实逆向分析重写。
+#   旧版规则拦截了 alipay.com/umeng.com/sina.com.cn/amap.com/miguvideo.com 等与广告无关
+#   或承载核心业务的域名，既拦不到真实广告又破坏登录/支付/地图/视频，故全部重做。
+#   真实广告体系（逆向证据）：
+#     - 主广告系统  ad.mcloud.139.com/advertapi/...（adv-config / adv-filter）
+#     - AIKAdvertise 灵犀广告 RPC  mcmm.caiyun.feixin.10086.cn/mcmm/api/IAdvert
+#     - 咪咕聚合广告（MGPolymerAdSDK/CSJ穿山甲） ggc.cmvideo.cn / gginvasdk.miguvideo.com 等
+#     - 原生网关 h.app.coc.10086.cn / res.app.coc.10086.cn 的 biz-orange 广告路径
+#       （getAdverList 广告列表、cardAdv 卡片广告、advertisingClick 广告点击上报）
+#   真实 UI 净化目标（营销/商城/活动/会员/弹窗，逆向证据）：
+#     - DA/storePage（getMarketArea 商城区、getWaterFall 瀑布流）
+#     - DH/marketingDetail（营销详情）、DH/allWatch/getGoods（商品）
+#     - DH/livePopup（直播弹窗）、DH/toast/getMToast（营销弹窗）
+#     - explorePage/activityDistinguish（活动）、SHS/rights/memberEntrance（会员入口）
+#     - SHS/myPage/getMembershipInfo（会员信息）
+#   核心业务（账单 BN/*、流量 BH/*、充值 CHW/*、消息 SHS/msg/*、首页 DA/homePagePlus、
+#   DB/iconList/*）一律保留，绝不误拦。
+
+# 分流规则（按顺序匹配，首个命中生效）
+rules:
+  # —— 主广告系统（ad.mcloud.139.com 为纯广告配置/投放域名，整体 REJECT）——
+  - DOMAIN-SUFFIX,ad.mcloud.139.com,REJECT
+
+  # —— AIKAdvertise 灵犀广告 RPC 网关（纯广告，整体 REJECT）——
+  - DOMAIN-SUFFIX,mcmm.caiyun.feixin.10086.cn,REJECT
+
+  # —— 咪咕聚合广告系统（MGPolymerAdSDK，纯广告子域，整体 REJECT）——
+  - DOMAIN-SUFFIX,ggc.cmvideo.cn,REJECT
+  - DOMAIN-SUFFIX,gginvasdk.miguvideo.com,REJECT
+  - DOMAIN-SUFFIX,ggadoffline.miguvideo.com,REJECT
+  - DOMAIN-SUFFIX,ggadjust.cmvideo.cn,REJECT
+  - DOMAIN-SUFFIX,adxserver.ad.cmvideo.cn,REJECT
+  - DOMAIN-SUFFIX,dsp.aikan.miguvideo.com,REJECT
+  - DOMAIN-SUFFIX,ggtagcache.cmvideo.cn,REJECT
+  - DOMAIN-SUFFIX,ggtagbuffer.cmvideo.cn,REJECT
+  - DOMAIN-SUFFIX,ggstaticcache.miguvideo.com,REJECT
+
+  # —— 原生网关 biz-orange 广告路径（URL 正则 REJECT，需 MITM coc.10086.cn）——
+  # 广告列表 / 卡片广告 / 广告点击与电商营销上报
+  - URL-REGEX,^https?://.*\.coc\.10086\.cn/biz-orange/(DA/baseServiceFunction/getAdverList|DH/cardAdv|SA/advertisingClick|SA/advertisingClickNew|SA/EmomarketClick|SA/funcClick|SA/funcClickNew),REJECT
+
+  # —— 原生网关 biz-orange UI 净化路径（营销/商城/活动/会员/弹窗）——
+  # 命中即 REJECT，UI 自然清空不展示推销内容
+  - URL-REGEX,^https?://.*\.coc\.10086\.cn/biz-orange/DA/storePage/(getMarketArea|getWaterFall),REJECT
+  - URL-REGEX,^https?://.*\.coc\.10086\.cn/biz-orange/DH/marketingDetail/getMarketingDetail,REJECT
+  - URL-REGEX,^https?://.*\.coc\.10086\.cn/biz-orange/DH/allWatch/getGoods,REJECT
+  - URL-REGEX,^https?://.*\.coc\.10086\.cn/biz-orange/DA/explorePage/activityDistinguish,REJECT
+  - URL-REGEX,^https?://.*\.coc\.10086\.cn/biz-orange/DH/livePopup/receice,REJECT
+  - URL-REGEX,^https?://.*\.coc\.10086\.cn/biz-orange/DH/toast/getMToast,REJECT
+  - URL-REGEX,^https?://.*\.coc\.10086\.cn/biz-orange/SHS/rights/memberEntrance,REJECT
+  - URL-REGEX,^https?://.*\.coc\.10086\.cn/biz-orange/SHS/myPage/getMembershipInfo,REJECT
+
+# HTTPS 解密配置（需开启 MITM 并信任 CA 证书）
+# 仅解密原生网关 coc.10086.cn，用于 URL-REGEX 路径拦截广告/营销接口；
+# ad.mcloud.139.com / mcmm / 咪咕聚合广告等纯广告域名已在规则层 REJECT，无需解密。
+mitm:
+  hostname:
+    - "*.coc.10086.cn"
