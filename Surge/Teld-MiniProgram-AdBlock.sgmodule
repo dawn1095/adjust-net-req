@@ -1,0 +1,84 @@
+#!name=特来电小程序去广告
+#!desc=Surge 专用：清空特来电小程序广告位（开屏/弹窗/首页横幅/周边餐饮/我的页横幅/金刚区图标/邀好友红包/抽奖/服务费砍价/红包弹窗），并关闭配置里的开屏、半屏广告、充电页广告、评价有奖与广告 SDK 等营销开关。纯原生规则：Map Local + Body Rewrite jq + URL Rewrite + Rule，无需外部脚本；需开启 MITM 并信任证书。
+#!author=Minis
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/28/ec/90/28ec902e-a46d-42fa-3a2c-3fd14085ece4/Placeholder.mill/400x400Icon.ApSiOS01-75.webp
+#!tag=去广告
+
+# ============================================================
+# 重写说明（2026-12-25，基于 Surge iOS 6.100.0 抓包 2026-12-25-234221.har）
+#
+# 旧版写的是「Surge·Loon·Shadowrocket 通用」语法，在 Surge 里一条都不生效：
+#   1) Map Local 用了 data-type=json —— Surge 官方只支持 file/text/tiny-gif/base64，
+#      非法 data-type 导致规则被忽略；
+#   2) 规则里用了 (?>...) 原子组 —— Surge 的 URL 匹配正则不支持；
+#   3) 混入 Loon 的 response.body.mock/replace 写法，Surge 不识别。
+#
+# 本版全部改为 Surge 原生语法，并已用抓包原始响应离线验证每条 jq 与 mock JSON：
+#   [Rule]         广告/统计 SDK 域名 REJECT（断连）
+#   [URL Rewrite]  广告资源/埋点脚本 reject
+#   [Body Rewrite] http-response-jq 只改广告字段，其余业务字段原样保留
+#   [Map Local]    广告位接口整包返回空数据（data-type=base64，避免引号转义差异）
+# ============================================================
+
+[Rule]
+# 广告/统计 SDK 域名（shujupie 是统计上报，不是广告，不想要可删掉这一行）
+DOMAIN-SUFFIX,shujupie.com,REJECT
+DOMAIN,gdt.qq.com,REJECT
+DOMAIN,e.qq.com,REJECT
+DOMAIN-SUFFIX,ugdtimg.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN,open.e.kuaishou.com,REJECT
+DOMAIN-SUFFIX,tanx.com,REJECT
+DOMAIN-SUFFIX,jihuoniao.com,REJECT
+
+[URL Rewrite]
+# 订单页/首页「特惠点餐」浮窗的 Lottie 动画（1.1MB）；配合配置里 disableDeluFloatingWidget=1 一起关
+^https:\/\/resource\.teld\.cn\/telddoc\/107\/delu\.json - reject
+# 红包循环动画（抓包中首页加载、无对应的常规业务开关，加载失败即不显示）
+^https:\/\/resource\.teld\.cn\/telddoc\/107\/teshengquian\.json - reject
+# 淘宝客落地页里的阿里妈妈埋点脚本
+^https:\/\/d\.alicdn\.com\/alilog\/ - reject
+
+[Body Rewrite]
+# ── CMS-GetConfigRelease：ConfigContent 是转义后的 JSON 字符串，fromjson 改字段再 tojson 写回 ──
+# 开屏广告：splashADSwitch / splashADSwitchV2 = "0"
+# 半屏广告（美团联盟/淘宝客）：haldAdProbablity / halfAdProbablity / chargingHalfAdProbablity = "0"，halfPathAppids = []
+# 充电页广告位：chargingAD = []，chargad_ecology_wx = []
+# 充值页广告文案：rechargeAd = {}
+# 首页/我的 推广入口：defaultFunc680 只留找桩等基础功能（黑钻会员/打卡/特惠点餐/电池卫士/金豆商城）
+# 特惠点餐浮窗：disableDeluFloatingWidget = "1"（H5 配置里是数字 1 保持数字），deluEntryLottieUrl = ""
+# 评价有奖活动与广告 SDK：newCommentActivity / activityMoney / ADSDKSwitch / ADSDKSwitchType / chexingyipopup = "0"，batteryCareProductImg = ""
+http-response-jq ^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=CMS-GetConfigRelease '.data.ConfigContent |= (try (fromjson | (if has("splashADSwitch") then .splashADSwitch = "0" else . end) | (if has("splashADSwitchV2") then .splashADSwitchV2 = "0" else . end) | (if has("haldAdProbablity") then .haldAdProbablity = "0" else . end) | (if has("halfAdProbablity") then .halfAdProbablity = "0" else . end) | (if has("chargingHalfAdProbablity") then .chargingHalfAdProbablity = "0" else . end) | (if has("halfPathAppids") then .halfPathAppids = [] else . end) | (if has("chargingAD") then .chargingAD = [] else . end) | (if has("chargad_ecology_wx") then .chargad_ecology_wx = [] else . end) | (if has("rechargeAd") then .rechargeAd = {} else . end) | (if has("defaultFunc680") then .defaultFunc680 = "stationSearch,myCollect,recentCharge,myOrder,cardCoupon" else . end) | (if has("disableDeluFloatingWidget") then (if (.disableDeluFloatingWidget | type) == "number" then .disableDeluFloatingWidget = 1 else .disableDeluFloatingWidget = "1" end) else . end) | (if has("deluEntryLottieUrl") then .deluEntryLottieUrl = "" else . end) | (if has("newCommentActivity") then .newCommentActivity = "0" else . end) | (if has("activityMoney") then .activityMoney = "0" else . end) | (if has("ADSDKSwitch") then .ADSDKSwitch = "0" else . end) | (if has("ADSDKSwitchType") then .ADSDKSwitchType = "0" else . end) | (if has("chexingyipopup") then .chexingyipopup = "0" else . end) | (if has("batteryCareProductImg") then .batteryCareProductImg = "" else . end) | tojson) catch .)'
+
+# ── 订单页红包弹窗图片（readEnvelopesInfo.AlertPic）、评价有奖列表（commentReward）、抽奖机会（lotteryChance）──
+http-response-jq ^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=AAPI-V0700-OrderExtendInfo '.data.readEnvelopesInfo.AlertPic = "" | .data.commentReward = [] | .data.lotteryChance = null'
+
+# ── 首页顶部金刚区 5 个营销图标（黑钻会员/打卡领好礼/特惠点餐/电池卫士/金豆商城）──
+# 实测：functions:[] 图标消失但留白、values:[] 会用内置默认图标兜底；清空 functions 是代理层上限
+http-response-jq ^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=AAPI-V0700-GetAppFunctionaInfo '.data.chargeFuncs.values[]?.functions = [] | .data.managerFuncs.values[]?.functions = []'
+
+[Map Local]
+# ── 广告位接口：整包返回空数据（data-type=base64，Content-Type 手动指定为 JSON）──
+# 首页/开屏弹窗广告列表
+^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=CMS-GetMpAdList(&|$) data-type=base64 data="eyJkYXRhIjpbXSwiZXJyY29kZSI6IiIsImVycm1zZyI6IiIsInN0YXRlIjoiMSIsImVycnN0YWNrIjpudWxsfQ==" header="Content-Type:application/json" status-code=200
+# 站点周边餐饮推荐
+^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=CMS-GetStationPeripheralAds(&|$) data-type=base64 data="eyJkYXRhIjpbXSwiZXJyY29kZSI6IiIsImVycm1zZyI6IiIsInN0YXRlIjoiMSIsImVycnN0YWNrIjpudWxsfQ==" header="Content-Type:application/json" status-code=200
+# 首页 Banner 广告位
+^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=CMS-GetMPBannerByType-V0500(&|$) data-type=base64 data="eyJkYXRhIjpbXSwiZXJyY29kZSI6IiIsImVycm1zZyI6IiIsInN0YXRlIjoiMSIsImVycnN0YWNrIjpudWxsfQ==" header="Content-Type:application/json" status-code=200
+# 任务中心轮播广告位
+^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=ATMS-MissioncenterSlideshow(&|$) data-type=base64 data="e30=" header="Content-Type:application/json" status-code=200
+# 前端埋点上报
+^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=OMP-Monitor-FrontendSend(&|$) data-type=base64 data="e30=" header="Content-Type:application/json" status-code=200
+# 订单详情页「本单服务费可砍价 / 发起砍价」
+^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=ProSrv-GetBargainPreview(&|$) data-type=base64 data="eyJzdGF0ZSI6IjEiLCJlcnJjb2RlIjpudWxsLCJlcnJtc2ciOm51bGwsImRhdGEiOnsiTWF4QmFyZ2FpbkFtb3VudCI6MCwiQ3VycmVudEJhcmdhaW5BbW91bnQiOjAsIkJhcmdhaW5FbmRUaW1lIjpudWxsLCJDYW5TdGFydEJhcmdhaW4iOmZhbHNlLCJOb3RTdGFydFJlYXNvbiI6bnVsbCwiVGFza1N0YXR1cyI6MH19" header="Content-Type:application/json" status-code=200
+# 订单详情页「抽奖」入口
+^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=ProSrv-CheckLotteryChances(&|$) data-type=base64 data="eyJzdGF0ZSI6MSwiZXJyY29kZSI6bnVsbCwiZXJybXNnIjpudWxsLCJkYXRhIjpmYWxzZX0=" header="Content-Type:application/json" status-code=200
+# 「我的」页推广卡片：邀好友赚红包
+^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=CMS-GetMergePromoEntry(&|$) data-type=base64 data="eyJkYXRhIjpbXSwiZXJyY29kZSI6IiIsImVycm1zZyI6IiIsInN0YXRlIjoiMSIsImVycnN0YWNrIjpudWxsfQ==" header="Content-Type:application/json" status-code=200
+^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=ProSrv-GetInviteNewActivityInfo(&|$) data-type=base64 data="eyJzdGF0ZSI6MSwiZXJyY29kZSI6bnVsbCwiZXJybXNnIjpudWxsLCJkYXRhIjpudWxsfQ==" header="Content-Type:application/json" status-code=200
+# 「我的」页停留后弹出的「加入特来电官方福利群」全屏弹窗（企业微信群码列表）
+^https?:\/\/(sg|sgi)\.teld\.(cn|cc)\/api\/[Ii]nvoke\?SID=AAPI-V0700-GetSocialGroupQRCodeList(&|$) data-type=base64 data="eyJkYXRhIjpbXSwiZXJyY29kZSI6IiIsImVycm1zZyI6IiIsInN0YXRlIjoiMSIsImVycnN0YWNrIjpudWxsfQ==" header="Content-Type:application/json" status-code=200
+
+[MITM]
+hostname = %APPEND% sg.teld.cn, sg.teld.cc, sgi.teld.cn, sgi.teld.cc, resource.teld.cn, d.alicdn.com

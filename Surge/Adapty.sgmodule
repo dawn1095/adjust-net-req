@@ -1,0 +1,13 @@
+#!name=Adapty
+#!desc=解锁走内购平台Adapty的以下应用:Luminar、Genie、Flight Tracker、Momo、PlantApp、AiChatbot、Sketchar、TVRemote、Lingvist、Nova、Retouch、Batched
+#!icon=https://adapty.io/assets/media/favicons/apple-touch-icon-57x57.png?raw=true
+#!homepage=https://t.me/ddm1023
+#!author=https://t.me/ddm1023
+#!category=解锁会员
+#!tag=解锁会员
+
+[Script]
+xiaoxiongyouhao=type=http-response,pattern=^https?:\/\/api\.adapty\.io\/api\/v\d\/sdk\/(analytics\/profiles|in-apps\/(apple\/receipt\/validate|purchase-containers)|purchase\/app-store),requires-body=1,script-path=https://raw.githubusercontent.com/dawn1095/script/refs/heads/main/js/Adapty.js
+
+[MITM]
+hostname = %APPEND% api.adapty.io

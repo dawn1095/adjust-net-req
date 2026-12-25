@@ -1,0 +1,39 @@
+name: '中国人保'
+desc: '移除中国人保开屏广告和应用内广告。转载自https://surge.qingr.moe/。源：Surge/Zhongguorenbao.sgmodule'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/PICC_Insurance.png'
+author: 'Sliverkiss[https://github.com/Sliverkiss]'
+category: '广告净化'
+date: '2025-05-10'
+homepage: 'https://github.com/luestr/ProxyResource/blob/main/README.md'
+openUrl: 'https://apps.apple.com/app/id710189980'
+
+http:
+  mitm:
+    - 'zgrb.epicc.com.cn'
+
+  url-rewrite:
+    - '^https:\/\/zgrb\.epicc\.com\.cn\/G-HAPP\/h\/headlines\/queryHeadlines - reject'
+  mock:
+    - match: '^https:\/\/zgrb\.epicc\.com\.cn\/G-HAPP\/a\/update\/startupPage\/v1'
+      text: '{}'
+      status-code: 200
+    - match: '^https:\/\/zgrb\.epicc\.com\.cn\/G-HAPP\/a\/config\/guessYouLike\/v3'
+      text: '{}'
+      status-code: 200
+  script:
+    - match: '^https:\/\/zgrb\.epicc\.com\.cn\/G-HAPP\/a\/config\/homeInit\/v3'
+      name: '移除主页推广'
+      type: response
+      require-body: true
+    - match: '^https:\/\/zgrb\.epicc\.com\.cn\/G-HAPP\/mpageconfig\/myPageConfigList\/v3'
+      name: '移除我的页面推广'
+      type: response
+      require-body: true
+
+script-providers:
+  '移除主页推广':
+    url: 'https://kelee.one/Resource/Script/PICC_Insurance/PICC_Insurance_remove_ads.js'
+    interval: 86400
+  '移除我的页面推广':
+    url: 'https://kelee.one/Resource/Script/PICC_Insurance/PICC_Insurance_remove_ads.js'
+    interval: 86400

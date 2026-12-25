@@ -1,0 +1,149 @@
+name: '网易云音乐去广告'
+desc: '全面净化 - 自定义Tab名称 - 伪VIP。源文件：https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyy.sgmodule。源：Loon/NeteaseMusic.lpx、Surge/NeteaseMusic.sgmodule、Surge/Wangyiyun.sgmodule'
+icon: 'https://raw.githubusercontent.com/Keywos/rule/main/tv/app/144px/Netease.png'
+author: 'Yu9191'
+category: '网易云音乐'
+date: '2026-04-24'
+
+rules:
+  - 'DOMAIN,iadmusicmat.music.126.net,REJECT'
+  - 'DOMAIN,iadmat.nosdn.127.net,REJECT'
+  - 'DOMAIN,iadmatapk.nosdn.127.net,REJECT'
+  - 'DOMAIN,httpdns.n.netease.com,REJECT'
+  - 'DOMAIN,httpdns.music.163.com,REJECT'
+
+http:
+  mitm:
+    - 'music.163.com'
+    - 'interface.music.163.com'
+    - 'interface3.music.163.com'
+    - 'interface9.music.163.com'
+    - 'httpdns.n.netease.com'
+    - 'ipv4.music.163.com'
+
+  url-rewrite:
+    # 去广告拦截
+    - '^https?:\/\/iadmusicmat\.music\.126\.net - reject'
+    - '^https?:\/\/iadmat\.nosdn\.127\.net - reject'
+    - '^https?:\/\/iadmatapk\.nosdn\.127\.net - reject'
+    - '^https?:\/\/httpdns\.n\.netease\.com - reject'
+    - '^https?:\/\/httpdns\.music\.163\.com - reject'
+    # Map Local 空字典响应
+    - '^https?:\/\/(ipv4|interface\d?)\.music\.163.com\/e?api\/ad - reject-dict'
+    - '^https?:\/\/interface\d?\.music\.163\.com\/w?e?api\/(?:side-bar\/mini-program\/music-service\/account|delivery\/(batch-deliver|deliver)|moment\/tab\/info\/get|yunbei\/account\/entrance\/get) - reject-dict'
+    - '^https?:\/\/interface\d?\.music\.163\.com\/eapi\/(?:resource\/comments?\/musiciansaid|community\/friends\/fans-group\/artist\/group\/get|user\/sub\/artist|music\/songshare\/text\/recommend\/get|mine\/applet\/redpoint|resniche\/position\/play\/new\/get) - reject-dict'
+    - '^https?:\/\/interface\d?\.music\.163.com\/w?e?api\/search\/default - reject-dict'
+    - '^https?:\/\/interface\d?\.music\.163.com\/w?e?api\/(?:search\/(chart|rcmd\/keyword|specialkeyword)|resource-exposure\/|activity\/bonus\/playpage\/time\/query) - reject-dict'
+    - '^https?:\/\/interface\d?\.music\.163.com\/eapi\/(?:mlivestream\/entrance\/playpage|link\/(position\/show\/strategy|scene\/show)|ios\/version|v\d\/content\/exposure\/comment\/banner) - reject-dict'
+    - '^https?:\/\/interface\d?\.music\.163\.com\/store\/e?api\/(webconfig|entryconfig) - reject-dict'
+    - '^https?:\/\/httpdns.n\.netease\.com - reject'
+  mock:
+    - match: '^https?:\/\/(ipv4|interface\d?)\.music\.163.com\/e?api\/ad'
+      text: '{}'
+      status-code: 200
+    - match: '^https?:\/\/interface\d?\.music\.163\.com\/w?e?api\/(?:side-bar\/mini-program\/music-service\/account|delivery\/(batch-deliver|deliver)|moment\/tab\/info\/get|yunbei\/account\/entrance\/get)'
+      text: '{}'
+      status-code: 200
+    - match: '^https?:\/\/interface\d?\.music\.163\.com\/eapi\/(?:resource\/comments?\/musiciansaid|community\/friends\/fans-group\/artist\/group\/get|user\/sub\/artist|music\/songshare\/text\/recommend\/get|mine\/applet\/redpoint|resniche\/position\/play\/new\/get)'
+      text: '{}'
+      status-code: 200
+    - match: '^https?:\/\/interface\d?\.music\.163.com\/w?e?api\/search\/default'
+      text: '{}'
+      status-code: 200
+    - match: '^https?:\/\/interface\d?\.music\.163.com\/w?e?api\/(?:search\/(chart|rcmd\/keyword|specialkeyword)|resource-exposure\/|activity\/bonus\/playpage\/time\/query)'
+      text: '{}'
+      status-code: 200
+    - match: '^https?:\/\/interface\d?\.music\.163.com\/eapi\/(?:mlivestream\/entrance\/playpage|link\/(position\/show\/strategy|scene\/show)|ios\/version|v\d\/content\/exposure\/comment\/banner)'
+      text: '{}'
+      status-code: 200
+    - match: '^https?:\/\/interface\d?\.music\.163\.com\/store\/e?api\/(webconfig|entryconfig)'
+      text: '{}'
+      status-code: 200
+  script:
+    - match: '^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/(batch|v\d\/resource\/comment\/floor\/get)'
+      name: '网易云音乐_通用'
+      type: response
+      require-body: true
+      timeout: 20
+    - match: '^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/(music-vip-membership\/(client|front)\/vip\/info|vipnewcenter\/app\/resource\/newaccountpage|vip-center-bff\/(card\/entry\/list|float\/data))'
+      name: '网易云音乐_伪VIP'
+      type: response
+      require-body: true
+      timeout: 20
+      argument: 'VipEnabled=true&VipLevel=7&GrowthValue=99999'
+    - match: '^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/link\/home\/framework\/tab'
+      name: '网易云音乐_Tab'
+      type: response
+      require-body: true
+      timeout: 20
+      argument: 'FX=false&MY=true&DT=false&GZ=true&SOU=true&SY_NAME=&WD_NAME=&MY_NAME=&DT_NAME=&FX_NAME='
+    - match: '^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/link\/home\/framework\/top\/tab'
+      name: '网易云音乐_顶部Tab'
+      type: response
+      require-body: true
+      timeout: 20
+      argument: 'AIXG=false&HDTAB=false'
+    - match: '^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/vipactivity\/app\/cashier\/setting\/get'
+      name: '网易云音乐_收银台'
+      type: response
+      require-body: true
+      timeout: 20
+    - match: '^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/(homepage\/block\/page|link\/page\/rcmd\/(resource\/show|block\/resource\/multi\/refresh))'
+      name: '网易云音乐_首页'
+      type: response
+      require-body: true
+      timeout: 20
+      argument: 'PRGG=true&PRDRD=false&PRSCVPT=false&PRST=false&HMPR=false&PRRR=true&PRRK=false&PRMST=true&PRCN=true'
+    - match: '^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/link\/page\/discovery\/resource\/show'
+      name: '网易云音乐_发现'
+      type: response
+      require-body: true
+      timeout: 20
+    - match: '^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/link\/position\/show\/resource'
+      name: '网易云音乐_我的'
+      type: response
+      require-body: true
+      timeout: 20
+    - match: '^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/user\/follow\/users\/mixed\/get'
+      name: '网易云音乐_关注'
+      type: response
+      require-body: true
+      timeout: 20
+    - match: '^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/e?api\/(music-vip-membership\/client\/vip\/info|vipnewcenter\/app\/resource\/newaccountpage)'
+      name: '{{{脚本伪vip}}}'
+      type: response
+      require-body: true
+      timeout: 20
+      binary-mode: true
+
+script-providers:
+  '网易云音乐_通用':
+    url: 'https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js'
+    interval: 86400
+  '网易云音乐_伪VIP':
+    url: 'https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js'
+    interval: 86400
+  '网易云音乐_Tab':
+    url: 'https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js'
+    interval: 86400
+  '网易云音乐_顶部Tab':
+    url: 'https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js'
+    interval: 86400
+  '网易云音乐_收银台':
+    url: 'https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js'
+    interval: 86400
+  '网易云音乐_首页':
+    url: 'https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js'
+    interval: 86400
+  '网易云音乐_发现':
+    url: 'https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js'
+    interval: 86400
+  '网易云音乐_我的':
+    url: 'https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js'
+    interval: 86400
+  '网易云音乐_关注':
+    url: 'https://raw.githubusercontent.com/Yu9191/NeteasemusicAd/main/wyyad.js'
+    interval: 86400
+  '{{{脚本伪vip}}}':
+    url: 'https://raw.githubusercontent.com/Keywos/rule/main/script/wy/js/wyres.js'
+    interval: 86400

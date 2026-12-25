@@ -1,0 +1,15 @@
+#!name = Revenuecat系列解锁合集
+#!desc = RevenueCat 收据/订阅拦截脚本
+#!tag=Dawn1095,VIP
+#!category = 解锁会员
+#!author = chxm1023
+#!date = 2026-12-14
+#!loon_version = 3.5.1(983)
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/51/90/0d/51900d47-7b65-8e5e-409a-3a0a2c2ac163/AppIcon-0-0-1x_U007ephone-0-1-85-220.jpeg/246x0w.webp
+
+[MITM]
+hostname = api.revenuecat.com, api.rc-backup.com
+
+[Script]
+response if ${url} ~= /^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts$|subscribers\/?(.*?)*)/i then script("https://raw.githubusercontent.com/chxm1023/Rewrite/main/Reheji.js") with timeout=60, requires_body=true
+request if ${url} ~= /^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts$|subscribers\/?(.*?)*)/i then script("https://raw.githubusercontent.com/chxm1023/Rewrite/main/Reheji.js") with timeout=60

@@ -1,0 +1,35 @@
+#!name=云闪付去广告
+#!desc=过滤银联云闪付开屏/推广广告（参考 Stash UnionPay_remove_ads_with_ssl_unpinning）：REJECT ads.95516.com/switch.cup.com.cn/tysdk.95516.com 广告域名，并通过远端脚本对 base/account/content 网关的推广接口响应体做内容级过滤（去重广告数据，保留业务数据）；需 MITM 并信任 CA 证书
+#!icon=https://gitlab.com/lodepuly/iconlibrary/-/raw/main/App_icon/120px/UnionPay.png
+#!category=广告净化
+#!author=ChangXiaoqiang
+#!updateTime=2026-08-30
+#!system=ios
+
+# 说明：原版 Stash 使用远端 response script 做响应体内容级过滤（从 JSON 中剔除广告
+# 条目、保留其余业务数据）。本模块严格保留该远端脚本与匹配路径，实现与原版等价效果。
+# 拦截目标（与 Stash 参考一致）：
+#   - 开屏/广告域名：ads.95516.com / switch.cup.com.cn / tysdk.95516.com
+#   - 推广接口（需 MITM + 响应体脚本）：base.95516.com/app/inApp/sys/appShowGroup、
+#     account.95516.com/fortune/inApp/common、content.95516.com/koala-pre/koala/...
+#   - 推广图标：wallet.95516.com/s/wl/icon/large/1
+
+[Rule]
+# —— 开屏广告 / 广告配置域名 ——
+DOMAIN,ads.95516.com,REJECT
+DOMAIN,switch.cup.com.cn,REJECT
+DOMAIN,tysdk.95516.com,REJECT
+
+[URL Rewrite]
+# 推广图标路径直接拒绝
+^https://wallet\.95516\.com(:10533)?/s/wl/icon/large/1 - reject
+
+[Script]
+# 响应体内容级过滤：剔除广告条目、保留业务数据（远端脚本，每日自动更新）
+http-response ^https://base\.95516\.com/app/inApp/sys/appShowGroup/ script-path=https://gitlab.com/lodepuly/vpn_tool/raw/master/Resource/Script/UnionPay/UnionPay_remove_ads_with_ssl_unpinning.js, requires-body=true, timeout=10, tag=移除云闪付推广_16
+http-response ^https://account\.95516\.com/fortune/inApp/common/ script-path=https://gitlab.com/lodepuly/vpn_tool/raw/master/Resource/Script/UnionPay/UnionPay_remove_ads_with_ssl_unpinning.js, requires-body=true, timeout=10, tag=移除云闪付推广_16
+http-response ^https://content\.95516\.com/koala-pre/koala/(recommend/hotList|right/queryAllRights) script-path=https://gitlab.com/lodepuly/vpn_tool/raw/master/Resource/Script/UnionPay/UnionPay_remove_ads_with_ssl_unpinning.js, requires-body=true, timeout=10, tag=移除云闪付推广_16
+
+[MITM]
+# 仅解密上述推广接口所在域名，用于脚本内容级过滤
+hostname = %APPEND% account.95516.com,base.95516.com,content.95516.com

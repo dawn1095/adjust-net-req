@@ -1,0 +1,17 @@
+#!name=波点音乐
+#!desc=波点音乐去广告
+#!homepage=https://yfamily.ml
+#!author=zqzess
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/06/f8/ba/06f8ba24-37fe-617f-9d31-7fc601be9d08/Placeholder.mill/400x400bb-75.webp
+#!tag=Dawn1095,NoAds
+#!date = 2026-12-14
+#!loon_version = 3.5.1(978)
+
+[Rewrite]
+request if ${url} ~= /^http:\/\/bd-api\.kuwo\.cn\/api\/service\/resource\/musicResource\/.+/i then reject
+request if ${url} ~= /^https:\/\/bodiancdn\.kuwo\.cn\/.+\.mp4/i then reject
+request if ${url} ~= /^http:\/\/bd-api\.kuwo\.cn\/api\/service\/resource\/view\?uid/i then reject
+request if ${url} ~= /^http:\/\/bd-api\.kuwo\.cn\/api\/service\/music\/recommendList\?uid/i then reject
+
+[MITM]
+hostname = *.kuwo.cn

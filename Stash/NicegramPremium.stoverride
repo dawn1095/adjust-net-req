@@ -1,0 +1,33 @@
+name: 'Nicegram Premium 𝕏'
+desc: '对 Nicegram 学习探索 (v2.3.5)。源：Loon/NicegramPremium.plugin'
+icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/95/08/31/9508311c-9e94-3038-b267-5d4c8e39cb21/AppIconLLC-0-0-1x_U007epad-0-1-0-85-220.png/460x0w.webp'
+author: '设置,简体中文语言[https://t.me/setlanguage/zh-hans-raw],繁体中文语言[https://t.me/setlanguage/zh-hant-raw],福壁纸（请勿随意操作）[https://t.me/bg/M4izoGYCIFa-AgAAz9mIZVvz3e0]'
+category: 'Dawn1095'
+date: '2025-12-17 00:00:00'
+openUrl: 'https://apps.apple.com/app/id1608870673'
+
+rules:
+  - 'DOMAIN,static-cf.nicegram.app,REJECT'
+  - 'DOMAIN,image.adsgram.me,REJECT'
+  - 'DOMAIN,api.adsgram.ai,REJECT'
+  - 'DOMAIN,relay.walletconnect.com,REJECT'
+  - 'DOMAIN,verify.walletconnect.org,REJECT'
+  - 'DOMAIN,firebaseremoteconfig.googleapis.com,REJECT'
+  - 'DOMAIN,firebase-settings.crashlytics.com,REJECT'
+  - 'DOMAIN,firebaseinstallations.googleapis.com,REJECT'
+
+http:
+  mitm:
+    - 'nicegram.cloud'
+  script:
+    - match: '^https?:\/\/nicegram\.cloud\/api\/v\d+\/(ai-assistant\/purchase-list|telegram\/auth|user\/info|unblock-feature|adsgram\/get-banner|att\/scroll-to-earn\/user-info|att\/scroll-to-earn\/config|att\/scroll-to-earn\/ads-list|airdrop\/task-list)'
+      name: 'Nicegram Premium 𝕏'
+      type: response
+      require-body: true
+      timeout: 60
+      argument: '{ "attPoints": "9999", "gems": "9999" }'
+
+script-providers:
+  'Nicegram Premium 𝕏':
+    url: 'https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/NicegramPremium.js'
+    interval: 86400

@@ -1,0 +1,24 @@
+name: 铁路12306 去广告
+description: 拦截铁路12306开屏/信息流广告（倍孜BeiZi SDK）与广告点击监测。纯域名拒绝，无需 MITM 与证书。证据来源：铁路12306 v5.9.6 IPA 静态分析。
+author: AutoClaw
+homepage: ''
+icon: 'train.side.front.car'
+
+rules:
+  # ---- 倍孜 BeiZi 广告 SDK（开屏 / 信息流 / Banner）----
+  - domain:
+      match: api-htp.beizi.biz
+      policy: REJECT
+  - domain:
+      match: sdk.beizi.biz
+      policy: REJECT
+  # ---- 倍孜备用请求域（AdScope 同源）----
+  - domain:
+      match: api.htp.ad-scope.com.cn
+      policy: REJECT
+  - domain_suffix:
+      match: beizi.biz
+      policy: REJECT
+  - domain_suffix:
+      match: ad-scope.com.cn
+      policy: REJECT

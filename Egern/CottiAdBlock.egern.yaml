@@ -1,0 +1,16 @@
+name: 库迪咖啡去广告
+description: 屏蔽库迪咖啡广告（capi.cotticoffee.com /customer/position/*）：新版 v6 加密响应下冷启动开屏广告位回放“无广告位”密文；旧版明文响应清洗开屏/首页 Banner/弹窗/广告落地页素材。需开启 MITM 并信任证书
+icon: https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/18/d2/34/18d2344e-628f-248b-8b9a-795dab9b99f1/Placeholder.mill/400x400Icon.ApSiOS01-75.webp
+
+mitm:
+  hostnames:
+    includes:
+      - 'capi.cotticoffee.com'
+
+scriptings:
+  - http_response:
+      name: "库迪广告位清洗"
+      match: "^https?://capi\\.cotticoffee\\.com(/cotti-capi)?/customer/position/(list|adSortList|config/list|landPage)(\\?|$)"
+      script_url: "https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Cotti-adblock.egern.js"
+      body_required: true
+      timeout: 10

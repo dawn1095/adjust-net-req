@@ -1,0 +1,13 @@
+#!name = ChatOn_Pro
+#!desc = ChatOn Al - Chat Bot Assistant
+#!tag=Dawn1095,VIP
+#!category = 解锁会员
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/40/83/54/4083548e-5644-d532-b0c3-947e462bbaf2/AppIcon-0-0-1x_U007ephone-0-1-0-0-85-220.png/400x400ia-75.webp
+#!date = 2026-12-14
+#!loon_version = 3.5.1(983)
+
+[MITM]
+hostname = billing.chaton.ai
+
+[Script]
+response if ${url} ~= /^https?:\/\/billing\.chaton\.ai\/v1\/subscriptions/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/ChatOn.js") with tag="ChatOn解锁", timeout=10, requires_body=true

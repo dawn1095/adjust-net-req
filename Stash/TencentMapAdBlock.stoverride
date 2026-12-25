@@ -1,0 +1,15 @@
+name: '腾讯地图去广告'
+desc: |-
+  拦截腾讯地图广点通(GDT)/优量汇 exapp 开屏广告/腾讯广告/广告素材/RTA 广告与埋点上报（纯域名规则，无需 MITM）
+icon: https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/01/75/1a/01751a47-1379-8459-e76e-6665dcc75d08/Placeholder.mill/400x400Icon.ApSiOS01-75.webp
+
+rules:
+  - DOMAIN-SUFFIX,gdt.qq.com,REJECT
+  - DOMAIN-SUFFIX,gdtimg.com,REJECT
+  - DOMAIN-SUFFIX,ugdtimg.com,REJECT
+  - DOMAIN-SUFFIX,e.qq.com,REJECT
+  - DOMAIN-SUFFIX,tgideas.qq.com,REJECT
+  - DOMAIN,pgdt.gtimg.cn,REJECT
+  - DOMAIN,rta.map.qq.com,REJECT
+  - DOMAIN-SUFFIX,us.l.qq.com,REJECT
+  - DOMAIN-SUFFIX,analytics.map.qq.com,REJECT

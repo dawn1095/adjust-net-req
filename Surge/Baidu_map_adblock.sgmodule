@@ -1,0 +1,75 @@
+#!name=百度地图去广告
+#!desc=完整屏蔽百度地图广告、开屏广告、营销卡片、导航结束页推荐卡(灰色X浮窗)及广告统计。单文件自包含，需MitM解密三个域名。
+#!author=Minis
+#!homepage=
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/16/46/6c/16466c4c-e0db-d8ea-431d-73826d3e1b27/Placeholder.mill/400x400bb-75.webp
+
+# ============================================================
+# 百度地图去广告 —— Surge 单文件模块（无外部脚本）
+# 基于 5 次抓包分析
+#
+# 说明：Surge 的 JS 脚本无法内联，故本模块全部用原生能力实现：
+#   [Rule]        域名级 + URL-REGEX 精确拦截（REJECT=断连）
+#   [Body Rewrite] 修改 naviinit 响应，关闭导航结束页推荐卡
+#   [MITM]        解密必要域名（%APPEND% 追加，不覆盖主配置）
+#
+# 关键结论：
+#   - 灰色X浮窗 = 导航结束页推荐卡，框架是客户端本地UI。
+#     拦截 qt=ads 只能去内容(GIF)，去不掉框架。
+#     必须用 [Body Rewrite] 关闭 naviinit 的
+#     can_show_recommend_switch 等开关，客户端才不渲染该卡片。
+#   - crossmarketing 接口的「远方卡片 yuanfang_card」「UGC卡片
+#     du_card_ugc_talos」是营销卡片，需 REJECT 断连(不能 reject-200)。
+# ============================================================
+
+[Rule]
+
+# ---------- 广告 SDK / 统计域名（域名级，无需 MitM）----------
+DOMAIN-SUFFIX,nsclick.baidu.com,REJECT
+DOMAIN-SUFFIX,mbd.baidu.com,REJECT
+DOMAIN-SUFFIX,afdconf.baidu.com,REJECT
+DOMAIN-SUFFIX,sofire.baidu.com,REJECT
+DOMAIN-SUFFIX,integralwall.baidu.com,REJECT
+DOMAIN-SUFFIX,i.qchannel03.cn,REJECT
+DOMAIN-SUFFIX,h2tcbox.baidu.com,REJECT
+
+# ---------- 广告素材 CDN ----------
+DOMAIN-SUFFIX,map-mobile-opnimg.cdn.bcebos.com,REJECT
+
+# ---------- 开屏广告埋点（秒针监测）----------
+DOMAIN-SUFFIX,bz-ipdx.baidu.com,REJECT
+
+# ---------- 广告/营销接口（URL-REGEX，需 MitM）----------
+# 广告接口 qt=ads
+URL-REGEX,qt=ads,REJECT
+# 远方卡片（营销推荐）
+URL-REGEX,/client/crossmarketing/\?.*yuanfang_card,REJECT
+# UGC 内容卡片（探店/笔记推荐）
+URL-REGEX,/client/crossmarketing/\?.*du_card_ugc_talos,REJECT
+# 用车营销
+URL-REGEX,yongche\.baidu\.com/(gomarketing|operationgirdle),REJECT
+
+# ============================================================
+# 关闭导航结束页推荐卡（改 naviinit 响应，解决灰色X浮窗）
+# 连续替换：can_show_recommend_switch → false、
+#           open_recommend → 0、
+#           finish_page_preload_setting → disabled
+# ============================================================
+[Body Rewrite]
+http-response ^https?://appnavi\.baidu\.com/mop/naviinit "can_show_recommend_switch":true "can_show_recommend_switch":false "open_recommend":1([,}]) "open_recommend":0$1 "finish_page_preload_setting":\{"disabled":false "finish_page_preload_setting":{"disabled":true
+
+# ============================================================
+# MitM：解密以下域名（%APPEND% 追加到主配置，不覆盖原有 hostname）
+# 导入后需在 Surge 里确认：
+#   1) MitM 已开启
+#   2) 已安装并信任 Surge 根证书
+# ============================================================
+[MITM]
+hostname = %APPEND% newclient.map.baidu.com, yongche.baidu.com, appnavi.baidu.com
+
+# ============================================================
+# 说明：
+#  - baiqueling.baidu.com / bailingniao2.baidu.com 为「明星语音包」资源，勿屏蔽。
+#  - newclient.map.baidu.com 承载地图核心接口，禁止整域拦截，
+#    仅用 URL-REGEX 精确拦截 qt=ads 与营销 container。
+# ============================================================

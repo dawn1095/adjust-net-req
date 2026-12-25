@@ -1,0 +1,20 @@
+#!name=微博VIP
+#!desc=解锁微博会员APP图标、非会员设置tab皮肤。整理自 fmz200/wool_scripts 微博模块，仅保留 VIP 相关内容。
+#!author=奶思[https://github.com/fmz200]
+#!icon=https://companieslogo.com/img/orig/WB-9dcc889a.png?t=1720244494
+#!category=广告净化
+#!homepage=https://github.com/fmz200/wool_scripts
+#!raw-url=https://github.com/fmz200/wool_scripts/raw/main/Surge/module/weibo.module
+#!tag=微博, fmz200
+#!system=ios
+#!date=2025-12-16
+
+[Script]
+# 非会员设置tab皮肤 - zmqcherish
+非会员设置tab皮肤 = type=http-response, pattern=^https?:\/\/new\.vip\.weibo\.c(n|om)\/littleskin\/preview, script-path=https://raw.githubusercontent.com/zmqcherish/proxy-script/main/weibo_main.js, requires-body=true, timeout=60
+
+# 解锁微博会员APP图标 - fmz200
+解锁微博会员APP图标 = type=http-response, pattern=^https?:\/\/new\.vip\.weibo\.c(n|om)\/aj\/appicon\/list, script-path=https://github.com/fmz200/wool_scripts/raw/main/Scripts/weibo/weibo_vip.js, requires-body=true, timeout=60
+
+[MITM]
+hostname = %APPEND% *.weibo.cn, *.weibo.com

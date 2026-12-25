@@ -1,0 +1,10 @@
+#!name=支付宝 去广告
+#!desc=拦截支付宝 mPaaS CDP/UCDP 广告 RPC（需开启 MITM 并信任证书；脚本 Alipay-adblock.js 与本模块配套）
+#!REQUIREMENT 4.0
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/c7/bc/b5/c7bcb5d0-7aaf-561c-c699-274c3c519ee4/Placeholder.mill/400x400Icon.ApSiOS01-75.webp
+
+[Script]
+http-request ^https?://(mobilegw(-sibling)?|mgw|aliusergw|mobilegwspdy)\.alipay\.com(:[0-9]+)?/mgw\.htm requires-body=true,max-size=-1,script-path=https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Alipay-adblock.js,timeout=10
+
+[MITM]
+hostname = %APPEND% mobilegw.alipay.com, mobilegw-sibling.alipay.com, mgw.alipay.com, aliusergw.alipay.com, mobilegwspdy.alipay.com

@@ -1,0 +1,15 @@
+#!name=Noted
+#!desc=解锁Noted永久会员功能
+#!author=ChangXaoqiang
+#!icon=https://github.com/ChangXaoqiang/script/blob/main/icon/IMG_7684.JPG?raw=true
+#!homepage=https://github.com/ChangXaoqiang/script
+#!date=2026-12-14
+#!loon_version = 3.5.1(983)
+#!tag=Dawn1095,VIP
+#!category=解锁会员
+
+[Script]
+response if ${url} ~= /^https?:\/\/(functions|subscription)-api\.notedapp\.io\/(v\d\/purchases\/\d+|api\/verifyReceipt)/i then script("https://raw.githubusercontent.com/dawn1095/script/refs/heads/main/js/Noted.js") with tag="Noted解锁会员", timeout=10, requires_body=true
+
+[MITM]
+hostname = *-api.notedapp.io

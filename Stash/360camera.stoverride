@@ -1,0 +1,21 @@
+name: '360摄像机'
+desc: '移除开屏广告、首页推广、底栏商城入口及我的页面推广。转载自https://surge.qingr.moe/。源：Surge/360camera.sgmodule'
+icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/360SmartCamera.png'
+author: '可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]'
+category: '广告净化'
+date: '2025-05-10'
+homepage: 'https://github.com/luestr/ProxyResource/blob/main/README.md'
+openUrl: 'https://apps.apple.com/app/id958068931'
+
+rules:
+  - 'DOMAIN,ad.jia.360.cn,REJECT'
+  - 'DOMAIN,ad.iot.360.cn,REJECT'
+
+http:
+  mitm:
+    - 'jia.360.cn'
+
+  body-rewrite:
+    - '^https:\/\/jia\.360\.cn\/conf\/v1\.json response-jq delpaths([["tab_conf"]])'
+    - '^https:\/\/jia\.360\.cn\/conf\/v1\.json response-jq delpaths([["ad_conf"]])'
+    - '^https:\/\/jia\.360\.cn\/conf\/v1\.json response-jq delpaths([["activity"]])'

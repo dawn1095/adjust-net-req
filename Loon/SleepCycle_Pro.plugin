@@ -1,0 +1,14 @@
+#!name=SleepCycle_Pro
+#!desc=解锁永久高级版
+#!author=https://t.me/GieGie777
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/c2/00/84/c2008409-c56c-0bec-571e-25525bef0fa1/Placeholder.mill/400x400bb-75.webp
+#!category=解锁会员
+#!tag=Dawn1095,VIP
+#!date = 2026-12-14
+#!loon_version = 3.5.1(983)
+
+[Script]
+response if ${url} ~= /^https?:\/\/ch\.sleepcycle\.com\/api\/v1\/subscription/get$/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Sleepcycle.js") with tag="SleepCycle_Pro", timeout=10, requires_body=true
+
+[MITM]
+hostname=ch.sleepcycle.com

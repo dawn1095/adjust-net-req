@@ -1,0 +1,91 @@
+#!name=百度地图去广告
+#!desc=屏蔽百度地图广告/开屏/信息流/营销卡片/导航结束推荐卡(GIF与灰X浮窗)。qt=ads走REJECT硬断连，其余接口200空格mock。需MitM。
+#!author=Minis
+#!tag=去广告,百度地图
+#!system=iOS,iPadOS
+#!loon_version=3.5.1(978)
+#!date = 2026-12-14
+
+# ============================================================
+# 百度地图去广告 —— Loon 插件（融合版 v3，单文件无外部脚本）
+# 融合来源：
+#   1) 社区验证方案（body jq 清数据 + map_local 200 空格 mock）
+#   2) 抓包结论：qt=ads 必须 REJECT 硬断连，不能 200 空响应
+#      （200成功会让客户端 fallback 渲染缓存卡片 → GIF 复活）
+#
+# 实现全部用 Loon 原生能力：
+#   [Rule]       域名级 + URL-REGEX（REJECT 断连）
+#   [URL Rewrite] mock-response-body（200 + 空格 body）
+#                 response-body-json-jq（清数据）
+#   [MITM]       完整解密域名（含 180.76.76.200）
+#
+# 注意：mock 的 body 用单个空格(\x20)而非空串——空格让 protobuf
+#       解析失败→客户端按"失败"处理；空串是合法空 protobuf→
+#       客户端 fallback 空框架(灰底X)。
+# ============================================================
+
+[Rule]
+
+# ---------- 广告 SDK / 统计域名（无需 MitM）----------
+DOMAIN-SUFFIX,nsclick.baidu.com,REJECT
+DOMAIN-SUFFIX,mbd.baidu.com,REJECT
+DOMAIN-SUFFIX,afdconf.baidu.com,REJECT
+DOMAIN-SUFFIX,sofire.baidu.com,REJECT
+DOMAIN-SUFFIX,integralwall.baidu.com,REJECT
+DOMAIN-SUFFIX,i.qchannel03.cn,REJECT
+DOMAIN-SUFFIX,h2tcbox.baidu.com,REJECT
+
+# ---------- GIF 素材 CDN（推荐卡图标）----------
+DOMAIN-SUFFIX,map-mobile-opnimg.cdn.bcebos.com,REJECT
+
+# ---------- 开屏广告埋点 ----------
+DOMAIN-SUFFIX,bz-ipdx.baidu.com,REJECT
+
+# ---------- qt=ads 广告接口：硬断连（需 MitM）----------
+# 覆盖任意参数位置（?qt=ads 首位 / &qt=ads 中间或末尾）
+URL-REGEX,.*qt=ads,REJECT
+
+# ============================================================
+# 200 + 空格 body mock（对应社区 map_locals，剔除 qt=ads）
+# 空格用 \x20 转义（Loon 规则：含空格内容须用 \x20）
+# ============================================================
+[Rewrite]
+
+# 首页卡片 qt=hw
+request if ${url} ~= /^https?:\/\/newclient\.map\.baidu\.com\/client\/phpui.*qt=hw/i then response.body.mock("text", " ", 200)
+
+# 交叉营销（远方卡片 yuanfang_card / 灰X浮窗数据源）
+request if ${url} ~= /^https?:\/\/newclient\.map\.baidu\.com\/client\/crossmarketing/i then response.body.mock("text", " ", 200)
+
+# 我的-动态
+request if ${url} ~= /^https?:\/\/newclient\.map\.baidu\.com\/client\/usersystem\/home\/dynamic/i then response.body.mock("text", " ", 200)
+
+# 贡献者 bounty tips
+request if ${url} ~= /^https?:\/\/newclient\.map\.baidu\.com\/contributor-bus\/bounty\/tips/i then response.body.mock("text", " ", 200)
+
+# ---------- 响应体 jq 改写（清数据，需 MitM）----------
+# 首页信息流内容清空
+response if ${url} ~= /^https?:\/\/.*map\.baidu\.com\/.*govui\/rich_content/i then response.json.jq(`.data.posts.content=[]`)
+
+# HTTPDNS：newclient 交给普通 DNS（配合 MitM 接管）
+response if ${url} ~= /^https?:\/\/httpdns\.baidubce\.com/i then response.json.jq(`.data["newclient.map.baidu.com"]={}`)
+
+# 我的页面：删运动卡/金币/商城等
+response if ${url} ~= /^https?:\/\/newclient\.map\.baidu\.com\/usercenter\/mine\/page/i then response.json.jq(`del(.data.sport_card,.data.gold,.data.gold_coin_card,.data.shop)`)
+
+# 周边热词清空
+response if ${url} ~= /^https?:\/\/newclient\.map\.baidu\.com\/living\/nearby\/hot-words\?/i then response.json.jq(`.Result.data=[]`)
+
+# ============================================================
+# MitM：解密以下域名/IP（URL Rewrite 对 HTTPS 生效的前提）
+# 导入后确认：MitM 总开关开启 + 证书已信任
+# ============================================================
+[MITM]
+hostname = 180.76.76.200,newclient.map.baidu.com,httpdns.baidubce.com,ugc.map.baidu.com
+
+# ============================================================
+# 说明：
+#  - baiqueling / bailingniao2 是明星语音包资源，勿屏蔽。
+#  - 若 response-body-json-jq 与你的 Loon 版本不兼容，
+#    可改用 response-body-json-del/replace 等价的逐字段规则。
+# ============================================================

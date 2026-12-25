@@ -1,0 +1,18 @@
+name: '亲宝宝'
+desc: '屏蔽亲宝宝广告追踪及日志。源：Loon/Qinbaobao.plugin'
+icon: 'https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e8/42/3d/e8423d50-fdfc-9b71-bebf-4ba9bca1ca3e/AppIcon-0-0-1x_U007emarketing-0-11-0-0-85-220.png/400x400ia-75.webp'
+author: '@苍井灰灰'
+category: 'Dawn1095'
+
+rules:
+  # 通用追踪屏蔽
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT'
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT'
+  - 'DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT'
+  # DOMAIN-SUFFIX,zijieapi.com,REJECT
+  - 'DOMAIN,toblog.ctobsnssdk.com,REJECT'
+  - 'DOMAIN,webcast-open.douyin.com,REJECT'
+  - 'DOMAIN,mssdk.volces.com,REJECT'
+  - 'DOMAIN,ios.bugly.qq.com,REJECT'
+  # 日志
+  - 'DOMAIN,apilog.qbb6.com,REJECT'

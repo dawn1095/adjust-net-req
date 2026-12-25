@@ -1,0 +1,18 @@
+#!name=且听 𝕏
+#!desc=对 且听 深度学习探索;来自https://t.me/GieGie777
+#!author=@TmeNu11
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/59/23/82/59238296-5c6b-b826-09ee-226119ab4c63/Placeholder.mill/400x400bb.webp
+#!date = 2026-12-14
+#!loon_version = 3.5.1(983)
+#!category=解锁会员
+#!tag=Dawn1095,VIP
+
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/api\.erduoshuku\.cn\/api\/pay\/free-membership/i then reject
+
+[Script]
+response if ${url} ~= /^https?:\/\/api\.erduoshuku\.cn\/api\/(pay\/subscription\/(info|expiry-popup)|account\/user-profile)/i then script("https://raw.githubusercontent.com/WeiGiegie/666/main/qieting.js") with tag="解锁会员", timeout=60, requires_body=true
+
+[Mitm]
+hostname = *.erduoshuku.cn

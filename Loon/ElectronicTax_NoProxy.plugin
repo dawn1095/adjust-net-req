@@ -1,0 +1,20 @@
+#!name=电子税务局绕代理检测
+#!desc=规避电子税务局 App 对系统代理 / VPN 的检测（闪退）：将其服务域名（*.chinatax.gov.cn 等）强制直连，避免流量被代理工具接管。注意还需在 Loon 设置里将「代理模式」切换为 TUN Only，否则 App 仍会通过 CFNetworkCopySystemProxySettings 检测到系统 HTTP 代理而闪退。
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ae/51/11/ae511150-8e9c-8bd6-642d-2faea431149f/Placeholder.mill/400x400bb-75.webp
+#!author = Dawn1095
+#!date = 2026-08-30
+#!homepage=https://github.com/dawn1095/adjust-net-req
+#!tag=电子税务局,直连,防检测
+#!category=防检测
+#!system=iOS
+
+[Rule]
+# 国家税务总局电子税务局主服务（dtax.chinatax.gov.cn）及全部境内省市级电子税务局域名强制直连
+DOMAIN-SUFFIX,chinatax.gov.cn,DIRECT
+DOMAIN,dtax.chinatax.gov.cn,DIRECT
+
+# 兜底：gt4 app 标识相关域名
+DOMAIN-SUFFIX,chinatax.cn,DIRECT
+
+# 如需完全排除（使 App 彻底不经 Loon 处理），可取消注释下行（域名为 App 包名的 URL Scheme 域，一般无需）
+# DOMAIN-SUFFIX,gt4.app,DIRECT

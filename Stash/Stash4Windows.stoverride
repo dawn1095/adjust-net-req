@@ -1,0 +1,277 @@
+name: "🤖 AI 分流与节点策略"
+desc: "AI / Google / Microsoft / 企业内网 / VPSDance 规则集分流"
+author: "custom"
+version: "1.1.0"
+
+
+# ============================================================
+# DNS
+# ============================================================
+
+dns:
+  hosts:
+    # AVATR 内网测试服务器
+    ctestin.avatr.com: 10.176.6.252
+
+  # 企业域名排除 Fake-IP
+  fake-ip-filter:
+    - "+.avatr.com"
+    - "+.feishu.cn"
+    - "+.feishu.com"
+
+
+# ============================================================
+# 远程规则集
+# ============================================================
+
+rule-providers:
+
+  # ----------------------------------------------------------
+  # VPSDance AI Global
+  #
+  # Shadowrocket 格式规则：
+  # DOMAIN / DOMAIN-SUFFIX / DOMAIN-KEYWORD / IP-CIDR 等
+  #
+  # 统一送入 🤖 AI
+  # ----------------------------------------------------------
+
+  vpsdance-ai-global:
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/VPSDance/ai-proxy-rules@main/rules/shadowrocket/global.list"
+    interval: 86400
+
+
+  # ----------------------------------------------------------
+  # VPSDance CN
+  #
+  # 中国大陆 / 国内服务规则
+  #
+  # 统一 DIRECT
+  # ----------------------------------------------------------
+
+  vpsdance-cn:
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/VPSDance/ai-proxy-rules@main/rules/shadowrocket/cn.list"
+    interval: 86400
+
+
+# ============================================================
+# 策略组
+# ============================================================
+
+proxy-groups:
+
+  # ----------------------------------------------------------
+  # AI 顶层选择组
+  # ----------------------------------------------------------
+
+  - name: "🤖 AI"
+    type: select
+    proxies:
+      - "🌏 AI-APAC"
+      - "🇺🇸AI-US"
+    default-selected: "🌏 AI-APAC"
+
+
+  # ----------------------------------------------------------
+  # 欧美 AI 自动测速组
+  # ----------------------------------------------------------
+
+  - name: "🇺🇸AI-US"
+    type: url-test
+
+    include-all: true
+
+    filter: "(?i)美国|United States|🇺🇸|\\bUS\\b|\\bUSA\\b|英国|United Kingdom|\\bUK\\b|🇬🇧|德国|Germany|🇩🇪|荷兰|Netherlands|🇳🇱|欧洲|Europe|\\bEU\\b"
+
+    exclude-filter: "(?i)香港|Hong Kong|🇭🇰|\\bHK\\b"
+
+    exclude-type: "direct"
+
+    url: "https://www.gstatic.com/generate_204"
+    interval: 120
+    timeout: 5000
+    tolerance: 20
+    max-failed-times: 3
+
+
+  # ----------------------------------------------------------
+  # 亚太 AI 自动测速组
+  # ----------------------------------------------------------
+
+  - name: "🌏 AI-APAC"
+    type: url-test
+
+    include-all: true
+
+    filter: "(?i)日本|东京|大阪|Tokyo|Osaka|🇯🇵|Japan|\\bJP\\b|韩国|韓國|首尔|首爾|Seoul|Korea|\\bKR\\b|🇰🇷|台湾|台灣|台北|新北|Taiwan|\\bTW\\b|🇹🇼|新加坡|Singapore|\\bSG\\b|🇸🇬|越南|Vietnam|\\bVN\\b|🇻🇳|老挝|Laos"
+
+    exclude-filter: "(?i)香港|Hong Kong|🇭🇰|\\bHK\\b"
+
+    exclude-type: "direct"
+
+    url: "https://www.gstatic.com/generate_204"
+    interval: 120
+    timeout: 5000
+    tolerance: 20
+    max-failed-times: 3
+
+
+# ============================================================
+# 分流规则
+#
+# Stash Override 中 rules 数组会插入原 rules 前面。
+# 因此下面的规则优先于订阅原有规则。
+# ============================================================
+
+rules:
+
+  # ==========================================================
+  # 0. VPSDance AI Global
+  #
+  # global.list 中的全部规则 → 🤖 AI
+  #
+  # 必须放在下面 Google / AI 规则之前。
+  # ==========================================================
+
+  - "RULE-SET,vpsdance-ai-global,🤖 AI"
+
+
+  # ==========================================================
+  # 1. VPSDance CN
+  #
+  # cn.list 中的全部规则 → DIRECT
+  #
+  # 放在 AI 规则之前，可以避免国内服务被 AI 规则误代理。
+  # ==========================================================
+
+  - "RULE-SET,vpsdance-cn,DIRECT"
+
+
+  # ==========================================================
+  # 2. 通义灵码 / Qoder CN
+  # ==========================================================
+
+  - "DOMAIN-SUFFIX,aliyun.com,DIRECT"
+  - "DOMAIN-SUFFIX,alicdn.com,DIRECT"
+  - "DOMAIN-SUFFIX,aliyuncs.com,DIRECT"
+  - "DOMAIN-SUFFIX,alibabacloud.com,DIRECT"
+  - "DOMAIN-SUFFIX,qoder.cn,DIRECT"
+  - "DOMAIN-SUFFIX,qoder.com.cn,DIRECT"
+
+
+  # ==========================================================
+  # 3. AVATR 企业内网
+  # ==========================================================
+
+  - "DOMAIN-SUFFIX,avatr.com,DIRECT"
+  - "DOMAIN-SUFFIX,feishu.cn,DIRECT"
+  - "IP-CIDR,10.124.160.14/32,DIRECT"
+
+
+  # ==========================================================
+  # 4. Microsoft
+  # ==========================================================
+
+  - "DOMAIN-SUFFIX,login.microsoftonline.com,DIRECT"
+  - "DOMAIN-SUFFIX,login.live.com,DIRECT"
+  - "DOMAIN-SUFFIX,login.windows.net,DIRECT"
+  - "DOMAIN-SUFFIX,login.microsoft.com,DIRECT"
+  - "DOMAIN-SUFFIX,account.microsoft.com,DIRECT"
+  - "DOMAIN-SUFFIX,account.live.com,DIRECT"
+  - "DOMAIN-SUFFIX,device.login.microsoftonline.com,DIRECT"
+  - "DOMAIN-SUFFIX,graph.microsoft.com,DIRECT"
+  - "DOMAIN-SUFFIX,microsoftazuread-sso.com,DIRECT"
+  - "DOMAIN-SUFFIX,aadcdn.msftauth.net,DIRECT"
+  - "DOMAIN-SUFFIX,aadcdn.msauth.net,DIRECT"
+
+  - "DOMAIN-SUFFIX,vscode.dev,DIRECT"
+  - "DOMAIN-SUFFIX,vscode-cdn.net,DIRECT"
+  - "DOMAIN-SUFFIX,vscode.blob.core.windows.net,DIRECT"
+  - "DOMAIN-SUFFIX,vscodeexperiments.azureedge.net,DIRECT"
+  - "DOMAIN-SUFFIX,update.code.visualstudio.com,DIRECT"
+  - "DOMAIN-SUFFIX,marketplace.visualstudio.com,DIRECT"
+  - "DOMAIN-SUFFIX,vsassets.io,DIRECT"
+  - "DOMAIN-SUFFIX,vscode-sync.trafficmanager.net,DIRECT"
+  - "DOMAIN-SUFFIX,vscode-sync-insiders.trafficmanager.net,DIRECT"
+
+  - "DOMAIN-SUFFIX,microsoft.com,DIRECT"
+  - "DOMAIN-SUFFIX,microsoftonline.com,DIRECT"
+  - "DOMAIN-SUFFIX,live.com,DIRECT"
+  - "DOMAIN-SUFFIX,msn.com,DIRECT"
+  - "DOMAIN-SUFFIX,office.com,DIRECT"
+  - "DOMAIN-SUFFIX,office365.com,DIRECT"
+  - "DOMAIN-SUFFIX,office.net,DIRECT"
+  - "DOMAIN-SUFFIX,sharepoint.com,DIRECT"
+  - "DOMAIN-SUFFIX,onedrive.com,DIRECT"
+  - "DOMAIN-SUFFIX,onedrive.live.com,DIRECT"
+  - "DOMAIN-SUFFIX,azure.com,DIRECT"
+  - "DOMAIN-SUFFIX,azure.net,DIRECT"
+  - "DOMAIN-SUFFIX,windows.net,DIRECT"
+  - "DOMAIN-SUFFIX,windowsupdate.com,DIRECT"
+  - "DOMAIN-SUFFIX,msecnd.net,DIRECT"
+  - "DOMAIN-SUFFIX,azureedge.net,DIRECT"
+  - "DOMAIN-SUFFIX,outlook.com,DIRECT"
+  - "DOMAIN-SUFFIX,skype.com,DIRECT"
+  - "DOMAIN-SUFFIX,xbox.com,DIRECT"
+  - "DOMAIN-SUFFIX,xboxlive.com,DIRECT"
+  - "DOMAIN-SUFFIX,msedge.net,DIRECT"
+
+
+  # ==========================================================
+  # 5. Google
+  # ==========================================================
+
+  - "DOMAIN-SUFFIX,google.com,🤖 AI"
+  - "DOMAIN-SUFFIX,googleapis.com,🤖 AI"
+  - "DOMAIN-SUFFIX,gstatic.com,🤖 AI"
+  - "DOMAIN-SUFFIX,googlevideo.com,🤖 AI"
+  - "DOMAIN-SUFFIX,youtube.com,🤖 AI"
+  - "DOMAIN-SUFFIX,ytimg.com,🤖 AI"
+  - "DOMAIN-SUFFIX,googleadservices.com,🤖 AI"
+  - "DOMAIN-SUFFIX,googlesyndication.com,🤖 AI"
+  - "DOMAIN-SUFFIX,googleusercontent.com,🤖 AI"
+  - "DOMAIN-SUFFIX,googletagmanager.com,🤖 AI"
+  - "DOMAIN-SUFFIX,google-analytics.com,🤖 AI"
+  - "DOMAIN-SUFFIX,google.cn,🤖 AI"
+  - "DOMAIN-SUFFIX,google.com.hk,🤖 AI"
+  - "DOMAIN-SUFFIX,start.duckduckgo.com,🤖 AI"
+
+
+  # ==========================================================
+  # 6. AI 服务
+  # ==========================================================
+
+  - "DOMAIN-SUFFIX,openai.com,🤖 AI"
+  - "DOMAIN-SUFFIX,chatgpt.com,🤖 AI"
+  - "DOMAIN-SUFFIX,anthropic.com,🤖 AI"
+  - "DOMAIN-SUFFIX,claude.ai,🤖 AI"
+  - "DOMAIN-SUFFIX,x.ai,🤖 AI"
+  - "DOMAIN-SUFFIX,grok.com,🤖 AI"
+  - "DOMAIN-SUFFIX,poe.com,🤖 AI"
+  - "DOMAIN-SUFFIX,character.ai,🤖 AI"
+  - "DOMAIN-SUFFIX,characterai.io,🤖 AI"
+  - "DOMAIN-SUFFIX,mistral.ai,🤖 AI"
+  - "DOMAIN-SUFFIX,groq.com,🤖 AI"
+  - "DOMAIN-SUFFIX,cohere.com,🤖 AI"
+  - "DOMAIN-SUFFIX,midjourney.com,🤖 AI"
+  - "DOMAIN-SUFFIX,runwayml.com,🤖 AI"
+  - "DOMAIN-SUFFIX,suno.com,🤖 AI"
+  - "DOMAIN-SUFFIX,suno.ai,🤖 AI"
+  - "DOMAIN-SUFFIX,elevenlabs.io,🤖 AI"
+  - "DOMAIN-SUFFIX,stability.ai,🤖 AI"
+  - "DOMAIN-SUFFIX,leonardo.ai,🤖 AI"
+  - "DOMAIN-SUFFIX,huggingface.co,🤖 AI"
+  - "DOMAIN-SUFFIX,hf.co,🤖 AI"
+  - "DOMAIN-SUFFIX,replicate.com,🤖 AI"
+  - "DOMAIN-SUFFIX,cursor.com,🤖 AI"
+  - "DOMAIN-SUFFIX,cursor.sh,🤖 AI"
+  - "DOMAIN-SUFFIX,githubcopilot.com,🤖 AI"
+  - "DOMAIN-SUFFIX,perplexity.ai,🤖 AI"
+  - "DOMAIN-SUFFIX,pplx.ai,🤖 AI"
+  - "DOMAIN-SUFFIX,openrouter.ai,🤖 AI"
+
+  # Codebuff 强制走欧美节点
+  - "DOMAIN-SUFFIX,codebuff.com,🇺🇸AI-US"
