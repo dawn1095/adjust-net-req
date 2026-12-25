@@ -1,7 +1,6 @@
 #!name=库迪咖啡 去广告
 #!desc=屏蔽库迪咖啡广告（capi.cotticoffee.com /customer/position/*）：新版 v6 加密响应下冷启动开屏广告位回放“无广告位”密文；旧版明文响应清洗开屏/首页 Banner/弹窗/广告落地页素材。需开启 MITM 并信任证书
-#!system = iOS,iPadOS,macOS
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/18/d2/34/18d2344e-628f-248b-8b9a-795dab9b99f1/Placeholder.mill/400x400Icon.ApSiOS01-75.webp
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/18/d2/34/18d2344e-628f-248b-8b9a-795dab9b99f1/Placeholder.mill/400x400Icon.ApSiOS01-75.webp
 
 [Script]
 http-response ^https?://capi\.cotticoffee\.com(/cotti-capi)?/customer/position/(list|adSortList|config/list|landPage)(\?|$) requires-body=true,max-size=-1,script-path=https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Cotti-adblock.js,timeout=10
