@@ -1,0 +1,20 @@
+name: '屏蔽 Gitee 等代码托管平台'
+desc: '拒绝访问 Gitee / 开源中国、GitCode / AtomGit、腾讯云 CODING、阿里云 Codeup、GitLink。源：Loon/BlockGitHosting.plugin、Surge/BlockGitHosting.sgmodule'
+date: '2026-12-28'
+
+rules:
+  # Gitee / 开源中国
+  - 'DOMAIN-SUFFIX,gitee.com,REJECT'
+  - 'DOMAIN-SUFFIX,oschina.net,REJECT'
+  # GitCode / AtomGit
+  - 'DOMAIN-SUFFIX,gitcode.com,REJECT'
+  - 'DOMAIN-SUFFIX,gitcode.net,REJECT'
+  - 'DOMAIN-SUFFIX,atomgit.com,REJECT'
+  # 腾讯云 CODING
+  - 'DOMAIN-SUFFIX,coding.net,REJECT'
+  - 'DOMAIN,git.qcloud.com,REJECT'
+  # 阿里云 Codeup
+  - 'DOMAIN,codeup.aliyun.com,REJECT'
+  - 'DOMAIN,code.aliyun.com,REJECT'
+  # GitLink
+  - 'DOMAIN-SUFFIX,gitlink.org.cn,REJECT'

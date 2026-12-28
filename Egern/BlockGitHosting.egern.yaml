@@ -1,0 +1,38 @@
+name: 屏蔽 Gitee 等代码托管平台
+description: 拒绝访问 Gitee / 开源中国、GitCode / AtomGit、腾讯云 CODING、阿里云 Codeup、GitLink。
+rules:
+  # Gitee / 开源中国
+  - domain_suffix:
+      match: gitee.com
+      policy: REJECT
+  - domain_suffix:
+      match: oschina.net
+      policy: REJECT
+  # GitCode / AtomGit
+  - domain_suffix:
+      match: gitcode.com
+      policy: REJECT
+  - domain_suffix:
+      match: gitcode.net
+      policy: REJECT
+  - domain_suffix:
+      match: atomgit.com
+      policy: REJECT
+  # 腾讯云 CODING
+  - domain_suffix:
+      match: coding.net
+      policy: REJECT
+  - domain:
+      match: git.qcloud.com
+      policy: REJECT
+  # 阿里云 Codeup
+  - domain:
+      match: codeup.aliyun.com
+      policy: REJECT
+  - domain:
+      match: code.aliyun.com
+      policy: REJECT
+  # GitLink
+  - domain_suffix:
+      match: gitlink.org.cn
+      policy: REJECT
