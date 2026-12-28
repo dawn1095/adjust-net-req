@@ -1,0 +1,16 @@
+# 屏蔽 Gitee 等代码托管平台
+# Gitee / 开源中国
+host-suffix, gitee.com, reject
+host-suffix, oschina.net, reject
+# GitCode / AtomGit
+host-suffix, gitcode.com, reject
+host-suffix, gitcode.net, reject
+host-suffix, atomgit.com, reject
+# 腾讯云 CODING
+host-suffix, coding.net, reject
+host, git.qcloud.com, reject
+# 阿里云 Codeup
+host, codeup.aliyun.com, reject
+host, code.aliyun.com, reject
+# GitLink
+host-suffix, gitlink.org.cn, reject
