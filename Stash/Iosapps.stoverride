@@ -1,7 +1,0 @@
-name: 'iosapps'
-desc: '🎉 改善App Store下载速度。出自https://t.me/ibilibili/994。源：Loon/Iosapps.plugin、Surge/Iosapps.sgmodule Stash 不支持/已忽略：host(重复 key 仅保留首条): iosapps.itunes.apple.com = hls.itunes.apple.com.mwcname.com；host(重复 key 仅保留首条): iosapps.itunes.apple.com = iosapps.itunes.apple.com.m.alikunlun.net；general(忽略): use-local-host-item-for-proxy = true'
-icon: 'https://www.apple.com/v/app-store/c/images/overview/icon_appstore__ev0z770zyxoy_large_2x.png'
-category: '通用增强'
-
-hosts:
-  'iosapps.itunes.apple.com': 'iosapps.itunes.apple.com.download.ks-cdn.com'
