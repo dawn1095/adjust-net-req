@@ -1,8 +1,8 @@
 #!name = 特来电小程序去广告
-#!desc = 针对特来电微信小程序：清空广告位（首页弹窗/横幅/周边餐饮推荐），关掉配置里的开屏广告、充电页广告位、半屏广告(美团/淘宝客)、评价有奖与广告 SDK 开关，屏蔽订单页「服务费砍价」「抽奖」入口和红包浮标。基于 Loon 抓包实测。
+#!desc = 针对特来电微信小程序：清空广告位（首页弹窗/横幅/周边餐饮推荐/充电中页抽奖提示条），关掉配置里的开屏广告、充电页广告位、半屏广告(美团/淘宝客)、评价有奖与广告 SDK 开关，屏蔽订单页「服务费砍价」「抽奖」入口和红包浮标。基于 Loon 抓包实测。
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/28/ec/90/28ec902e-a46d-42fa-3a2c-3fd14085ece4/Placeholder.mill/400x400Icon.ApSiOS01-75.webp
 #!author = Minis
-#!date = 2026-12-25
+#!date = 2026-12-31
 #!tag = 去广告
 #!type = normal
 #!loon_version = 3.5.1(978)
@@ -41,6 +41,9 @@ response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=ProSrv-Ge
 
 # 订单详情页「抽奖」入口：ProSrv-CheckLotteryChances 返回 true 时页面展示抽奖挂件（2026-12-25 抓包 data:true）
 response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=ProSrv-CheckLotteryChances(&|$)/ then response.body.mock("json", `{"state":1,"errcode":null,"errmsg":null,"data":false}`, 200)
+
+# 充电中页「再充N度电可得抽奖机会」红色提示条（2026-12-30 抓包：StageInfos[0].RewardName=抽奖机会、ChargeSum=39、CompletedValue=39）
+response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=ProSrv-GetActivityStageAndRewardInfoNew(&|$)/ then response.body.mock("json", `{"state":1,"errcode":null,"errmsg":null,"data":{"IsDisplay":false,"ActivityID":"","StageInfos":[],"StageCount":0,"FinalStageEndTime":null,"ChargeSum":0,"FinishedStageCount":0,"IncompleteStageCount":0,"NetxStageNeedValue":null,"ActivityEndTime":null,"ActivityTypeCode":"","CompletedValue":0,"TargetURL":"","PeriodTime":""}}`, 200)
 
 # 订单页红包弹窗图片（readEnvelopesInfo.AlertPic）+ 评价有奖列表(commentReward) + 抽奖机会(lotteryChance)；响应是普通 JSON，直接改字段
 response if ${url} ~= /^https:\/\/(sg|sgi)\.teld\.cn\/api\/invoke\?SID=AAPI-V0700-OrderExtendInfo(&|$)/ then response.body.replace(/"AlertPic":"[^"]*"/, "\"AlertPic\":\"\"") | response.body.replace(/("commentReward":\s*)\[[^\]]*\]/, "$1[]") | response.body.replace(/("lotteryChance":\s*)[^,}\s]+/, "$1null")
