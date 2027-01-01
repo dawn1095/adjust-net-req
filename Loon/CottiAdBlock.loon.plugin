@@ -8,7 +8,7 @@
 #!type = normal
 
 [Script]
-response if ${url} ~= /^https?:\/\/capi\.cotticoffee\.com(\/cotti-capi)?\/customer\/position\/(list|adSortList|config\/list|landPage)(\?|$)/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Cotti-adblock.js") with requires_body=true, timeout=10, tag="库迪广告位清洗"
+response if ${url} ~= /^https?:\/\/capi\.cotticoffee\.com(\/cotti-capi)?\/customer\/position\/(list|adSortList|config\/list|landPage)(\?|$)/i then script("https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/Cotti-adblock.js") with requires_body=true, timeout=10, tag="库迪广告位清洗"
 
 [MitM]
 hostname = capi.cotticoffee.com

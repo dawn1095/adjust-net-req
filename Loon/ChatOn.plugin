@@ -10,4 +10,4 @@
 hostname = billing.chaton.ai
 
 [Script]
-response if ${url} ~= /^https?:\/\/billing\.chaton\.ai\/v1\/subscriptions/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/ChatOn.js") with tag="ChatOn解锁", timeout=10, requires_body=true
+response if ${url} ~= /^https?:\/\/billing\.chaton\.ai\/v1\/subscriptions/i then script("https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/ChatOn.js") with tag="ChatOn解锁", timeout=10, requires_body=true

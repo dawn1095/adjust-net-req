@@ -3,7 +3,7 @@
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/18/d2/34/18d2344e-628f-248b-8b9a-795dab9b99f1/Placeholder.mill/400x400Icon.ApSiOS01-75.webp
 
 [Script]
-http-response ^https?://capi\.cotticoffee\.com(/cotti-capi)?/customer/position/(list|adSortList|config/list|landPage)(\?|$) requires-body=true,max-size=-1,script-path=https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Cotti-adblock.js,timeout=10
+http-response ^https?://capi\.cotticoffee\.com(/cotti-capi)?/customer/position/(list|adSortList|config/list|landPage)(\?|$) requires-body=true,max-size=-1,script-path=https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/Cotti-adblock.js,timeout=10
 
 [MITM]
 hostname = %APPEND% capi.cotticoffee.com

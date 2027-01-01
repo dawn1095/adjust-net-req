@@ -1,9 +1,9 @@
 #!name=Apple_location_FIX
 #!desc=苹果天气与定位服务直连
 #!date=2026-06-01
-#!author=dawn1095
-#!homepage=https://github.com/dawn1095/adjust-net-req
-#!icon=https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/icon/IMG_1747.png
+#!author=felix2n
+#!homepage=https://github.com/felix2n/adjust-net-req
+#!icon=https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/icon/IMG_1747.png
 #!system=iOS,iPadOS,tvOS,macOS
 #!tag=Dawn1095,Apple
 

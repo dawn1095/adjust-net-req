@@ -8,7 +8,7 @@
 #!type = normal
 
 [Script]
-request if ${url} ~= /^https?:\/\/(mobilegw(-sibling)?|mgw|aliusergw|mobilegwspdy)\.alipay\.com(:[0-9]+)?\/mgw\.htm/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Alipay-adblock.js") with requires_body=true, timeout=10, tag="支付宝 CDP 广告拦截"
+request if ${url} ~= /^https?:\/\/(mobilegw(-sibling)?|mgw|aliusergw|mobilegwspdy)\.alipay\.com(:[0-9]+)?\/mgw\.htm/i then script("https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/Alipay-adblock.js") with requires_body=true, timeout=10, tag="支付宝 CDP 广告拦截"
 
 [MitM]
 hostname = mobilegw.alipay.com, mobilegw-sibling.alipay.com, mgw.alipay.com, aliusergw.alipay.com, mobilegwspdy.alipay.com

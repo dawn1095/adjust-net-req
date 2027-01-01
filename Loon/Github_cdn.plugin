@@ -7,7 +7,7 @@
 #!loon_version = 3.5.1(983)
 
 [Script]
-request if ${url} ~= /^https?:\/\/raw\.githubusercontent\.com/.+/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Index.js") with tag="GitHub源文件自动CDN", timeout=5
+request if ${url} ~= /^https?:\/\/raw\.githubusercontent\.com/.+/i then script("https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/Index.js") with tag="GitHub源文件自动CDN", timeout=5
 
 [MITM]
 hostname = raw.githubusercontent.com

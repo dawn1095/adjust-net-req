@@ -2,7 +2,7 @@
 #!desc=移除瑞幸咖啡App内的广告和弹窗
 #!tag=Dawn1095,NoAds
 #!author=Claude
-#!homepage=https://github.com/dawn1095/
+#!homepage=https://github.com/felix2n/
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9c/0e/32/9c0e324f-7333-70ec-0174-8c157be6b562/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/400x400ia-75.webp
 #!date=2026-12-14
 #!loon_version = 3.5.1(983)
@@ -20,9 +20,9 @@ request if ${url} ~= /^https?:\/\/img0[1-9]{1}\.luckincoffeecdn\.com\/group\d/M0
 
 [Script]
 # 修改兑换页面响应
-response if ${url} ~= /^https?:\/\/m\.lkcoffee\.com\/ecapi\/resource\/m\/member\/exchange\/page/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Luckincoffee_exchange.js") with tag="瑞幸兑换页面", requires_body=true
+response if ${url} ~= /^https?:\/\/m\.lkcoffee\.com\/ecapi\/resource\/m\/member\/exchange\/page/i then script("https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/Luckincoffee_exchange.js") with tag="瑞幸兑换页面", requires_body=true
 # 移除成长弹窗标题
-response if ${url} ~= /^https?:\/\/m\.lkcoffee\.com\/capi\/resource\/m\/growUp\/main/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Luckincoffee_popup.js") with tag="瑞幸成长弹窗", requires_body=true
+response if ${url} ~= /^https?:\/\/m\.lkcoffee\.com\/capi\/resource\/m\/growUp\/main/i then script("https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/Luckincoffee_popup.js") with tag="瑞幸成长弹窗", requires_body=true
 
 [MITM]
 hostname = capi.lkcoffee.com, ecapi.lkcoffee.com, m.lkcoffee.com, img*.lkcoffee.com
