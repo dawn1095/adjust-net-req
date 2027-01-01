@@ -25,7 +25,7 @@ DOMAIN,firebaseinstallations.googleapis.com,REJECT
 
 [Script]
 # Use refined regex and point to the js file in the repository
-response if ${url} ~= /^https?:\/\/nicegram\.cloud\/api\/v\d+\/(ai-assistant\/purchase-list|telegram\/auth|user\/info|unblock-feature|adsgram\/get-banner|att\/scroll-to-earn\/user-info|att\/scroll-to-earn\/config|att\/scroll-to-earn\/ads-list|airdrop\/task-list)/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/NicegramPremium.js", {${attPoints}, ${gems}}) with tag="Nicegram Premium 𝕏", timeout=60, requires_body=true
+response if ${url} ~= /^https?:\/\/nicegram\.cloud\/api\/v\d+\/(ai-assistant\/purchase-list|telegram\/auth|user\/info|unblock-feature|adsgram\/get-banner|att\/scroll-to-earn\/user-info|att\/scroll-to-earn\/config|att\/scroll-to-earn\/ads-list|airdrop\/task-list)/i then script("https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/NicegramPremium.js", {${attPoints}, ${gems}}) with tag="Nicegram Premium 𝕏", timeout=60, requires_body=true
 
 [Mitm]
 hostname = nicegram.cloud

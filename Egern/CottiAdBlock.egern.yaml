@@ -11,6 +11,6 @@ scriptings:
   - http_response:
       name: "库迪广告位清洗"
       match: "^https?://capi\\.cotticoffee\\.com(/cotti-capi)?/customer/position/(list|adSortList|config/list|landPage)(\\?|$)"
-      script_url: "https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Cotti-adblock.egern.js"
+      script_url: "https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/Cotti-adblock.egern.js"
       body_required: true
       timeout: 10

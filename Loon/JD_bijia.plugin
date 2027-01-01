@@ -11,4 +11,4 @@
 hostname = in.m.jd.com
 
 [Script]
-response if ${url} ~= /^https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html/i then script("https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Jd_bijia.js") with tag="京东比价", timeout=10, requires_body=true
+response if ${url} ~= /^https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html/i then script("https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/Jd_bijia.js") with tag="京东比价", timeout=10, requires_body=true

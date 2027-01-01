@@ -20,13 +20,13 @@ iOS 网络工具（Loon / Surge / Stash / Egern / Quantumult X / Shadowrocket）
 在对应客户端导入各目录下的插件/模块/覆写即可。`js/` 中的脚本通过 jsDelivr CDN 被远程引用：
 
 ```
-https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/<文件名>
+https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/<文件名>
 ```
 
 改动 `js/` 并推送到 `main` 后 CDN 有缓存，需等待刷新或手动 purge 才能立即生效：
 
 ```
-https://purge.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/<文件名>
+https://purge.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/<文件名>
 ```
 
 ## 说明

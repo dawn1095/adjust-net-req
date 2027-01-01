@@ -1,3 +1,3 @@
 - 必须针对各个应用单独写自己的插件或模块，不要写通用模块，因为不会真的通用。
 - 文件名如果是字母开头，则首字母用大写。
-- `js/` 与 `icon/` 的远程地址统一使用 jsDelivr CDN：`https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/<path>`，不要写 raw.githubusercontent.com。改动 js/ 并推送到 main 后 CDN 有缓存，需等待刷新或手动 purge（`https://purge.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/<Name>.js`）才能立即生效。
+- `js/` 与 `icon/` 的远程地址统一使用 jsDelivr CDN：`https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/<path>`，不要写 raw.githubusercontent.com。改动 js/ 并推送到 main 后 CDN 有缓存，需等待刷新或手动 purge（`https://purge.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/<Name>.js`）才能立即生效。

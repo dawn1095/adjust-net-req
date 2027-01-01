@@ -12,7 +12,7 @@
 *******************************
 [rewrite_local]
 # > 爱爱网🔞 会员、去广告
-^https?:\/\/aawapi-v3\.trh999\.com\/msg_demo\/v\/(video\/(mayAlsoLike|index|getVideoInfoNew)|vip\/(VIPVideos|suggestVideo)|index(\/(getAdvertiseList|getIndexCarouselList))?) url script-response-body https://cdn.jsdelivr.net/gh/dawn1095/adjust-net-req@main/js/Aiaiwang.js
+^https?:\/\/aawapi-v3\.trh999\.com\/msg_demo\/v\/(video\/(mayAlsoLike|index|getVideoInfoNew)|vip\/(VIPVideos|suggestVideo)|index(\/(getAdvertiseList|getIndexCarouselList))?) url script-response-body https://cdn.jsdelivr.net/gh/felix2n/adjust-net-req@main/js/Aiaiwang.js
 
 [mitm]
 hostname = aawapi-v3.trh999.com
